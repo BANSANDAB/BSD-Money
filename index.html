@@ -13837,55 +13837,11 @@ function updateSoundUI() {
             let expTerm1Map = {};
             let expTerm2Map = {};
             let expByActMap = {};
+            let expByActTerm1Map = {};
+            let expByActTerm2Map = {};
 
             let allExpenses = (appData && appData.expenses) ? appData.expenses : [];
-
-            allExpenses.forEach(e => {
-                let pName = (e.data[1] || '').trim();
-                let totalAmt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
-                let rawDet = e.data[2] || '';
-                let dateStr = e.data[4] || e.data[0];
-                let dInfo = (typeof parseDateInfo === 'function') ? parseDateInfo(dateStr) : null;
-                if (!dInfo) return;
-
-                let term = null;
-                if (dInfo.y === acadYear && dInfo.m >= 4 && dInfo.m <= 9) {
-                    term = 1;
-                } else if ((dInfo.y === acadYear && dInfo.m >= 10) || (dInfo.y === acadYear + 1 && dInfo.m <= 3)) {
-                    term = 2;
-                }
-                if (!term) return;
-
-                if (!expByActMap[pName]) expByActMap[pName] = {};
-
-                let rTrim = (rawDet || '').trim();
-                let isRefund = rTrim.includes('คืนเงิน') || rTrim.includes('คืน');
-                let effAmt = isRefund ? -totalAmt : totalAmt;
-
-                try {
-                    let acts = JSON.parse(rawDet);
-                    if (Array.isArray(acts) && acts.length > 0) {
-                        acts.forEach(a => {
-                            let aName = (a.name || '').trim();
-                            let aAmt = Math.abs(Number(a.amount) || 0);
-                            let aRefund = aName.includes('คืนเงิน') || aName.includes('คืน');
-                            let aEff = aRefund ? -aAmt : aAmt;
-
-                            expMap[pName] = (expMap[pName] || 0) + aEff;
-                            if (term === 1) expTerm1Map[pName] = (expTerm1Map[pName] || 0) + aEff;
-                            if (term === 2) expTerm2Map[pName] = (expTerm2Map[pName] || 0) + aEff;
-                            expByActMap[pName][aName] = (expByActMap[pName][aName] || 0) + aEff;
-                        });
-                        return;
-                    }
-                } catch (err) {}
-
-                expMap[pName] = (expMap[pName] || 0) + effAmt;
-                if (term === 1) expTerm1Map[pName] = (expTerm1Map[pName] || 0) + effAmt;
-                if (term === 2) expTerm2Map[pName] = (expTerm2Map[pName] || 0) + effAmt;
-                expByActMap[pName][rTrim] = (expByActMap[pName][rTrim] || 0) + effAmt;
-            });
-
+            let allIncome = (appData && appData.income) ? appData.income : [];
             let allProjects = (appData && appData.projects) ? appData.projects : [];
 
             // กรองโครงการเฉพาะปีการศึกษา currentActionPlanYear
@@ -13894,10 +13850,197 @@ function updateSoundUI() {
                 return pYear === acadYearStr;
             });
 
+            // สร้างแผนผังรายชื่อกิจกรรมของแต่ละโครงการเพื่อใช้จับคู่ชื่อกิจกรรมอย่างแม่นยำ
+            let projectActsMap = {};
+            projects.forEach(p => {
+                let pName = (p.data[1] || '').trim();
+                let acts = (typeof parseActivities === 'function') ? parseActivities(p.data[7]) : [];
+                projectActsMap[pName] = (acts && acts.length > 0) ? acts.map(a => (a.name || '').trim()) : [];
+            });
+
+            // ฟังก์ชันทำความสะอาดชื่อกิจกรรมภาษาไทย เพื่อจับคู่แบบยืดหยุ่น (Fuzzy Matching)
+            function cleanThaiActName(s) {
+                if (!s) return '';
+                return s.toString().trim()
+                    .replace(/\s*\(.*?\)\s*/g, '') // ตัดข้อความในวงเล็บ เช่น (งบรายได้), (เครื่อง Printer)
+                    .replace(/^[-*•\d.)\s]+/, '')
+                    .replace(/[\s\-_/\\()（）[\]{}.,:;]/g, '')
+                    .replace(/ิ+/g, 'ิ') // แก้ไขกรณีสระอิซ้อน
+                    .replace(/^กิจกรรม/, '')
+                    .toLowerCase();
+            }
+
+            // ฟังก์ชันจับคู่ชื่อกิจกรรมในโครงการ
+            function matchActivityToProject(actName, targetActs) {
+                if (!targetActs || targetActs.length === 0) return (actName ? actName.trim() : '');
+                if (targetActs.length === 1) return targetActs[0]; // หากโครงการมีกิจกรรมเดียว ผูกเข้ากิจกรรมนั้นอัตโนมัติ
+                if (!actName) return '';
+
+                let rawClean = cleanThaiActName(actName);
+
+                // 1. ตรงกันเป๊ะ หรือตรงกันหลังทำความสะอาด
+                for (let t of targetActs) {
+                    if (t === actName || cleanThaiActName(t) === rawClean) return t;
+                }
+
+                // 2. ขึ้นต้นด้วย หรือมีข้อความย่อยครอบคลุม
+                for (let t of targetActs) {
+                    let tClean = cleanThaiActName(t);
+                    if (tClean.length >= 5 && rawClean.length >= 5) {
+                        if (tClean.startsWith(rawClean) || rawClean.startsWith(tClean) || tClean.includes(rawClean) || rawClean.includes(tClean)) {
+                            return t;
+                        }
+                    }
+                }
+
+                // 3. ทับซ้อนคำมากที่สุด (Overlap)
+                let bestT = null;
+                let maxScore = 0;
+                for (let t of targetActs) {
+                    let tClean = cleanThaiActName(t);
+                    let common = 0;
+                    for (let i = 0; i < rawClean.length - 2; i++) {
+                        let gram = rawClean.substring(i, i + 3);
+                        if (tClean.includes(gram)) common++;
+                    }
+                    let score = common / Math.max(rawClean.length, tClean.length);
+                    if (score > maxScore && score > 0.3) {
+                        maxScore = score;
+                        bestT = t;
+                    }
+                }
+                return bestT || actName.trim();
+            }
+
+            // บันทึกรายจ่ายลงใน Maps ทั้งระดับโครงการและกิจกรรม แยกรายภาคเรียน
+            function recordActionPlanExpense(pName, actName, amt, term) {
+                if (!pName || !amt) return;
+                pName = pName.trim();
+                let targetActs = projectActsMap[pName] || [];
+                let resolvedAct = matchActivityToProject(actName, targetActs);
+
+                expMap[pName] = (expMap[pName] || 0) + amt;
+                if (term === 1) expTerm1Map[pName] = (expTerm1Map[pName] || 0) + amt;
+                if (term === 2) expTerm2Map[pName] = (expTerm2Map[pName] || 0) + amt;
+
+                if (!expByActMap[pName]) expByActMap[pName] = {};
+                if (!expByActTerm1Map[pName]) expByActTerm1Map[pName] = {};
+                if (!expByActTerm2Map[pName]) expByActTerm2Map[pName] = {};
+
+                if (resolvedAct) {
+                    expByActMap[pName][resolvedAct] = (expByActMap[pName][resolvedAct] || 0) + amt;
+                    if (term === 1) expByActTerm1Map[pName][resolvedAct] = (expByActTerm1Map[pName][resolvedAct] || 0) + amt;
+                    if (term === 2) expByActTerm2Map[pName][resolvedAct] = (expByActTerm2Map[pName][resolvedAct] || 0) + amt;
+                }
+            }
+
+            // 1. ประมวลผลรายจ่ายจากตาราง "รายจ่ายโครงการ" (appData.expenses)
+            allExpenses.forEach(e => {
+                let pName = (e.data[1] || '').trim();
+                let totalAmt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
+                let rawDet = e.data[2] || '';
+                let dateStr = e.data[4] || e.data[0];
+                let dInfo = (typeof parseDateInfo === 'function') ? parseDateInfo(dateStr) : null;
+
+                let term = null;
+                if (dInfo) {
+                    if (dInfo.y === acadYear && dInfo.m >= 4 && dInfo.m <= 9) {
+                        term = 1;
+                    } else if ((dInfo.y === acadYear && dInfo.m >= 10) || (dInfo.y === acadYear + 1 && dInfo.m <= 3)) {
+                        term = 2;
+                    }
+                }
+                // กรณีวันที่ไม่สามารถแปลงได้ หรือว่าง ให้ใช้ปีงบประมาณของรายการ
+                if (!term && e.data[6] && e.data[6].toString().trim() === acadYearStr) {
+                    term = 1;
+                }
+                if (!term) return;
+
+                try {
+                    let acts = JSON.parse(rawDet);
+                    if (Array.isArray(acts) && acts.length > 0) {
+                        acts.forEach(a => {
+                            let aName = (a.name || '').trim();
+                            let aAmt = Math.abs(Number(a.amount) || 0);
+                            let targetMatch = aName.match(/คืนเงินกลับเข้าบัญชีธนาคาร\s*\((.+?)\)/);
+                            if (targetMatch && targetMatch[1]) {
+                                recordActionPlanExpense(pName, targetMatch[1].trim(), -aAmt, term);
+                            } else {
+                                let isRefund = aName.includes('คืนเงิน') || aName.includes('คืน');
+                                recordActionPlanExpense(pName, aName, isRefund ? -aAmt : aAmt, term);
+                            }
+                        });
+                        return;
+                    }
+                } catch (err) {}
+
+                let targetMatch = rawDet.match(/คืนเงินกลับเข้าบัญชีธนาคาร\s*\((.+?)\)/);
+                if (targetMatch && targetMatch[1]) {
+                    recordActionPlanExpense(pName, targetMatch[1].trim(), -totalAmt, term);
+                } else {
+                    let isRefund = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                    recordActionPlanExpense(pName, rawDet, isRefund ? -totalAmt : totalAmt, term);
+                }
+            });
+
+            // 2. ประมวลผลรายจ่ายจากตาราง "งบรายได้สถานศึกษา" (appData.income)
+            allIncome.forEach(e => {
+                if ((e.data[1] || '').trim() !== 'รายจ่าย') return;
+                let det = (e.data[2] || '').trim();
+                let amt = Math.abs(Number(e.data[3]?.toString().replace(/,/g, '')) || 0);
+                let dateStr = e.data[4] || e.data[0];
+                let explicitProj = (e.data[6] || '').trim();
+                let explicitAct = (e.data[7] || '').trim();
+
+                let dInfo = (typeof parseDateInfo === 'function') ? parseDateInfo(dateStr) : null;
+                let term = null;
+                if (dInfo) {
+                    if (dInfo.y === acadYear && dInfo.m >= 4 && dInfo.m <= 9) {
+                        term = 1;
+                    } else if ((dInfo.y === acadYear && dInfo.m >= 10) || (dInfo.y === acadYear + 1 && dInfo.m <= 3)) {
+                        term = 2;
+                    }
+                }
+                if (!term && dInfo && dInfo.y === acadYear) {
+                    term = (dInfo.m >= 10 || dInfo.m <= 3) ? 2 : 1;
+                }
+                if (!term) return;
+
+                let matchedProj = explicitProj;
+                let matchedAct = explicitAct;
+
+                // หากไม่ได้ระบุชื่อโครงการในช่อง data[6] ให้ค้นหาจากข้อความรายละเอียด data[2]
+                if (!matchedProj && det) {
+                    for (let p of projects) {
+                        let pn = (p.data[1] || '').trim();
+                        if (det.includes(pn) || det.replace(/^ค่า/, '').includes(pn)) {
+                            matchedProj = pn;
+                            break;
+                        }
+                    }
+                }
+
+                if (matchedProj) {
+                    if (!matchedAct && det) {
+                        let targetActs = projectActsMap[matchedProj] || [];
+                        for (let a of targetActs) {
+                            let aClean = cleanThaiActName(a);
+                            let detClean = cleanThaiActName(det);
+                            if (aClean.length >= 5 && detClean.includes(aClean)) {
+                                matchedAct = a;
+                                break;
+                            }
+                        }
+                    }
+                    let isRef = det.includes('คืนเงิน') || (matchedAct && matchedAct.includes('คืนเงิน'));
+                    recordActionPlanExpense(matchedProj, matchedAct || det, isRef ? -amt : amt, term);
+                }
+            });
+
             // อัปเดตตารางสรุปฝ่ายงาน (dashBoardTable)
             updateActionPlanDeptSummary(projects);
 
-            // คำนวณยอดเงินงบประมาณโครงการทั้งหมด, ยอดเงินโครงการกิจกรรมพัฒนาผู้เรียน และแยกตามแหล่งเงิน (เงินอุดหนุน และ เงินรายได้สถานศึกษา)
+            // คำนวณยอดเงินงบประมาณโครงการทั้งหมด, ยอดเงินโครงการกิจกรรมพัฒนาผู้เรียน และแยกตามแหล่งเงิน
             let totalAllPlanBudget = 0;
             let totalAllPlanActBudget = 0;
             let totalAllPlanSubBudget = 0; // เงินอุดหนุน
@@ -14114,12 +14257,30 @@ function updateSoundUI() {
                     let aSource = a.source || src;
                     let aDisplaySrc = formatSourceAbbr(aSource);
 
-                    let actualASpent = (expByActMap[name] && expByActMap[name][aName]) ? expByActMap[name][aName] : 0;
-                    if (selectedTerm === '1') actualASpent = (expTerm1Map[name] && expByActMap[name] && expByActMap[name][aName]) ? expByActMap[name][aName] : 0;
-                    else if (selectedTerm === '2') actualASpent = (expTerm2Map[name] && expByActMap[name] && expByActMap[name][aName]) ? expByActMap[name][aName] : 0;
+                    // ดึงยอดรายจ่ายจริงของกิจกรรมนี้ตามเงื่อนไขภาคเรียนที่เลือก
+                    let actualASpent = 0;
+                    if (selectedTerm === '1') {
+                        actualASpent = (expByActTerm1Map[name] && expByActTerm1Map[name][aName]) ? expByActTerm1Map[name][aName] : 0;
+                    } else if (selectedTerm === '2') {
+                        actualASpent = (expByActTerm2Map[name] && expByActTerm2Map[name][aName]) ? expByActTerm2Map[name][aName] : 0;
+                    } else {
+                        actualASpent = (expByActMap[name] && expByActMap[name][aName]) ? expByActMap[name][aName] : 0;
+                    }
+                    if (actualASpent < 0) actualASpent = 0;
 
-                    let hasCustom = (projActExp[aName] !== undefined && projActExp[aName] !== null);
-                    let currentASpent = hasCustom ? projActExp[aName] : actualASpent;
+                    // หากผู้ใช้เคยกรอกตัวเลขไว้ และค่านั้นตรงกับยอดจริงในระบบ ให้เคลียร์ค่า override เพื่อแสดงเป็นตัวเลขจางตามระบบ
+                    if (projActExp[aName] !== undefined && projActExp[aName] !== null) {
+                        if (Math.abs(Number(projActExp[aName]) - actualASpent) < 0.001) {
+                            delete projActExp[aName];
+                            if (actExpStore[yKey] && actExpStore[yKey][name]) {
+                                delete actExpStore[yKey][name][aName];
+                                saveActionPlanActivityExpenses(actExpStore);
+                            }
+                        }
+                    }
+
+                    let hasCustom = (projActExp[aName] !== undefined && projActExp[aName] !== null && Math.abs(Number(projActExp[aName]) - actualASpent) >= 0.01);
+                    let currentASpent = hasCustom ? Number(projActExp[aName]) : actualASpent;
                     projSpent += currentASpent;
 
                     let aRemain = (aBudget > 0) ? (aBudget - currentASpent) : 0;
@@ -14135,9 +14296,10 @@ function updateSoundUI() {
                         : inputStyle;
                     let inputTitle = isLocked
                         ? 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดปุ่ม "ปลดล็อค" ด้านบนตารางเพื่อแก้ไข'
-                        : 'พิมพ์กรอกรายจ่ายจริงของกิจกรรมนี้ (ตัวเลขจางๆ คือยอดดึงจากระบบ)';
+                        : 'รายจ่ายจริงจากระบบ: ' + formatMoney(actualASpent, true) + ' (สามารถคลิกพิมพ์แก้ไขได้)';
 
-                    let placeholderText = formatMoney(actualASpent, false);
+                    // กำหนด placeholder เป็นตัวเลขลอยตัวล้วน (ไม่มีลูกน้ำ) เพื่อให้เบราว์เซอร์แสดงผลใน input type="number" ได้ถูกต้อง 100%
+                    let placeholderText = (actualASpent > 0) ? (Math.round(actualASpent * 100) % 100 !== 0 ? actualASpent.toFixed(2) : actualASpent.toString()) : '0';
 
                     // แถวกิจกรรม: ช่องจำนวนเงินตัด ฿ ออก, ไม่ชิดเกินไป (pe-3)
                     actRowsHtml += `<tr class="bg-white ap-activity-row" data-pname="${name}" data-aname="${aName}" data-budget="${aBudget}" data-actual-spent="${actualASpent}">
