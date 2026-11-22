@@ -2301,12 +2301,14 @@
                 <div class="card card-custom p-3 mb-3 border-top border-4 border-primary shadow-xs bg-light-subtle">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-bold shadow-xs" onclick="confirmTermBudget(1)">
-                                <i class="fas fa-check-circle me-1"></i> ยืนยัน
-                            </button>
                             <span class="badge bg-primary px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 1</span>
                             <h6 class="text-primary fw-bold m-0">ภาคเรียนที่ 1 (1 เม.ย. - 30 ก.ย.)</h6>
                             <small class="text-muted">| ภาคเรียนที่ 1 (งวดที่ 2 ของปีงบประมาณ <span class="ap-fy1-text">2569</span>)</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-bold shadow-xs" id="btnConfirmTerm1" onclick="toggleTermConfirmBudget(1)">
+                                <i class="fas fa-check-circle me-1"></i> ยืนยัน
+                            </button>
                         </div>
                     </div>
 
@@ -2453,12 +2455,14 @@
                 <div class="card card-custom p-3 mb-2 border-top border-4 border-success shadow-xs bg-light-subtle">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold shadow-xs" onclick="confirmTermBudget(2)">
-                                <i class="fas fa-check-circle me-1"></i> ยืนยัน
-                            </button>
                             <span class="badge bg-success px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 2</span>
                             <h6 class="text-success fw-bold m-0">ภาคเรียนที่ 2 (1 ต.ค. - 31 มี.ค.)</h6>
                             <small class="text-muted">| ภาคเรียนที่ 2 (งวดที่ 1 ของปีงบประมาณ <span class="ap-fy2-text">2570</span>)</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold shadow-xs" id="btnConfirmTerm2" onclick="toggleTermConfirmBudget(2)">
+                                <i class="fas fa-check-circle me-1"></i> ยืนยัน
+                            </button>
                         </div>
                     </div>
 
@@ -13083,6 +13087,8 @@ function updateSoundUI() {
             setVal('ap_pr_act_rate_2', pr_ar2);
 
             calcActionPlanBudget(false);
+            updateTermBudgetLockUI(1);
+            updateTermBudgetLockUI(2);
         }
 
         function onCustomActionPlanTotal(key) {
@@ -13212,20 +13218,118 @@ function updateSoundUI() {
             }
         }
 
-        function confirmTermBudget(term) {
-            calcActionPlanBudget(true);
-            if (typeof playUiSound === 'function') playUiSound('success');
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'success',
-                    title: `ยืนยันงบภาคเรียนที่ ${term} เรียบร้อย`,
-                    text: `บันทึกข้อมูลการคำนวณงบประมาณภาคเรียนที่ ${term} ปีการศึกษา ${currentActionPlanYear} เรียบร้อยแล้ว`,
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-            } else {
-                alert(`ยืนยันงบภาคเรียนที่ ${term} เรียบร้อยแล้ว`);
+        const AP_TERM_CONFIRM_KEY = 'SCHOOL_AP_TERM_CONFIRM_V2';
+
+        function isTermBudgetConfirmed(term) {
+            try {
+                let yKey = (currentActionPlanYear || 2569).toString();
+                let saved = localStorage.getItem(AP_TERM_CONFIRM_KEY);
+                let store = saved ? JSON.parse(saved) : {};
+                return !!(store[yKey] && store[yKey]['term' + term]);
+            } catch (e) {
+                return false;
             }
+        }
+
+        function setTermBudgetConfirmed(term, confirmed) {
+            try {
+                let yKey = (currentActionPlanYear || 2569).toString();
+                let saved = localStorage.getItem(AP_TERM_CONFIRM_KEY);
+                let store = saved ? JSON.parse(saved) : {};
+                if (!store[yKey]) store[yKey] = {};
+                if (confirmed) {
+                    store[yKey]['term' + term] = true;
+                } else {
+                    delete store[yKey]['term' + term];
+                }
+                localStorage.setItem(AP_TERM_CONFIRM_KEY, JSON.stringify(store));
+            } catch (e) {}
+        }
+
+        function updateTermBudgetLockUI(term) {
+            if (!term) {
+                updateTermBudgetLockUI(1);
+                updateTermBudgetLockUI(2);
+                return;
+            }
+            let confirmed = isTermBudgetConfirmed(term);
+            let btn = document.getElementById('btnConfirmTerm' + term);
+
+            let inputIds = term === 1 ? [
+                'ap_kg_students_1', 'ap_kg_head_rate_1', 'ap_kg_act_rate_1',
+                'ap_pr_students_1', 'ap_pr_head_rate_1', 'ap_pr_act_rate_1'
+            ] : [
+                'ap_kg_students_2', 'ap_kg_head_rate_2', 'ap_kg_act_rate_2',
+                'ap_pr_students_2', 'ap_pr_head_rate_2', 'ap_pr_act_rate_2'
+            ];
+
+            if (btn) {
+                if (confirmed) {
+                    btn.className = 'btn btn-sm btn-warning rounded-pill px-3 py-1 fw-bold shadow-xs text-dark';
+                    btn.innerHTML = '<i class="fas fa-edit me-1"></i> แก้ไข';
+                    btn.title = `ภาคเรียนที่ ${term} ยืนยันแล้ว (ล็อคไม่ให้แก้ไข) คลิกเพื่อแก้ไขข้อมูล`;
+                } else {
+                    btn.className = term === 1 
+                        ? 'btn btn-sm btn-primary rounded-pill px-3 py-1 fw-bold shadow-xs'
+                        : 'btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold shadow-xs';
+                    btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> ยืนยัน';
+                    btn.title = `คลิกเพื่อยืนยันและล็อคข้อมูลภาคเรียนที่ ${term}`;
+                }
+            }
+
+            inputIds.forEach(id => {
+                let el = document.getElementById(id);
+                if (el) {
+                    if (confirmed) {
+                        el.disabled = true;
+                        el.readOnly = true;
+                        el.style.backgroundColor = '#e9ecef';
+                        el.style.cursor = 'not-allowed';
+                    } else {
+                        el.disabled = false;
+                        el.readOnly = false;
+                        el.style.cursor = 'text';
+                        el.style.backgroundColor = '';
+                    }
+                }
+            });
+        }
+
+        function toggleTermConfirmBudget(term) {
+            let currentlyConfirmed = isTermBudgetConfirmed(term);
+
+            if (currentlyConfirmed) {
+                setTermBudgetConfirmed(term, false);
+                updateTermBudgetLockUI(term);
+                if (typeof playUiSound === 'function') playUiSound('click');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: `เปิดให้แก้ไขข้อมูลภาคเรียนที่ ${term}`,
+                        text: `คุณสามารถพิมพ์แก้ไขจำนวนนักเรียนและยอดเงินภาคเรียนที่ ${term} ได้แล้ว เมื่อเสร็จสิ้นให้กดปุ่ม "ยืนยัน" อีกครั้ง`,
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            } else {
+                calcActionPlanBudget(true);
+                setTermBudgetConfirmed(term, true);
+                updateTermBudgetLockUI(term);
+                if (typeof playUiSound === 'function') playUiSound('success');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: `ยืนยันงบภาคเรียนที่ ${term} เรียบร้อย`,
+                        text: `บันทึกและล็อคข้อมูลภาคเรียนที่ ${term} เรียบร้อยแล้ว (ไม่สามารถแก้ไขได้จนกว่าจะกดปุ่ม "แก้ไข")`,
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            }
+        }
+
+        function confirmTermBudget(term) {
+            toggleTermConfirmBudget(term);
         }
 
         function saveActionPlanBudget(manualNotify = false) {
