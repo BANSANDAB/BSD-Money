@@ -2301,18 +2301,12 @@
                 <div class="card card-custom p-3 mb-3 border-top border-4 border-primary shadow-xs bg-light-subtle">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-primary px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 1</span>
-                            <h6 class="text-primary fw-bold m-0">ภาคเรียนที่ 1 (1 เม.ย. - 30 ก.ย.)</h6>
-                            <small class="text-muted">| ภาคเรียนที่ 1 (งวดที่ 2 ของปีงบประมาณ <span class="ap-fy1-text">2569</span>)</small>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <div>
-                                <span class="small text-muted me-1">รวมภาคเรียนที่ 1:</span>
-                                <span class="fw-bold fs-5 text-primary"><span id="ap_term1_total" class="fw-bold">0</span></span>
-                            </div>
                             <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-bold shadow-xs" onclick="confirmTermBudget(1)">
                                 <i class="fas fa-check-circle me-1"></i> ยืนยัน
                             </button>
+                            <span class="badge bg-primary px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 1</span>
+                            <h6 class="text-primary fw-bold m-0">ภาคเรียนที่ 1 (1 เม.ย. - 30 ก.ย.)</h6>
+                            <small class="text-muted">| ภาคเรียนที่ 1 (งวดที่ 2 ของปีงบประมาณ <span class="ap-fy1-text">2569</span>)</small>
                         </div>
                     </div>
 
@@ -2325,7 +2319,7 @@
                                     <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-2 py-0 small">อนุบาล</span>
                                 </div>
                                 
-                                <div class="row g-2 align-items-end mb-3">
+                                <div class="row g-2 align-items-start mb-3">
                                     <!-- ที่กรอกข้อมูล: จำนวนนักเรียน -->
                                     <div class="col-4">
                                         <label class="form-label small fw-bold text-secondary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="จำนวนนักเรียน (คน)">
@@ -2336,25 +2330,32 @@
                                             <input type="number" class="form-control fw-bold border-primary text-center px-1" id="ap_kg_students_1" min="0" placeholder="0" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()">
                                             <span class="input-group-text bg-light px-1 small text-muted">คน</span>
                                         </div>
+                                        <div class="mt-1" style="font-size: 0.75rem; height: 1.1rem;"></div>
                                     </div>
-                                    <!-- ช่องคำนวณ: เงินรายหัว (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: เงินรายหัว (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว">
+                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว (บาท/คน)">
                                             เงินรายหัว
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_kg_head_total_1" placeholder="0" oninput="onCustomActionPlanTotal('kg_head_1')" onchange="saveActionPlanBudget()" title="ยอดเงินรายหัว (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_kg_head_rate_1" value="1020">
+                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_kg_head_rate_1" placeholder="1020" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (อัตราเงินรายหัว)">
+                                            <input type="hidden" id="ap_kg_head_total_1" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-primary mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_kg_head_txt_1">0</span> บาท
                                         </div>
                                     </div>
-                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน">
+                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน (บาท/คน)">
                                             กิจกรรมพัฒนาผู้เรียน
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_kg_act_total_1" placeholder="0" oninput="onCustomActionPlanTotal('kg_act_1')" onchange="saveActionPlanBudget()" title="ยอดเงินกิจกรรมพัฒนาผู้เรียน (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_kg_act_rate_1" value="285">
+                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_kg_act_rate_1" placeholder="285" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (กิจกรรมพัฒนาผู้เรียน)">
+                                            <input type="hidden" id="ap_kg_act_total_1" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-info mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_kg_act_txt_1">0</span> บาท
                                         </div>
                                     </div>
                                 </div>
@@ -2374,7 +2375,7 @@
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0 small">ประถม</span>
                                 </div>
                                 
-                                <div class="row g-2 align-items-end mb-3">
+                                <div class="row g-2 align-items-start mb-3">
                                     <!-- ที่กรอกข้อมูล: จำนวนนักเรียน -->
                                     <div class="col-4">
                                         <label class="form-label small fw-bold text-secondary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="จำนวนนักเรียน (คน)">
@@ -2385,25 +2386,32 @@
                                             <input type="number" class="form-control fw-bold border-primary text-center px-1" id="ap_pr_students_1" min="0" placeholder="0" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()">
                                             <span class="input-group-text bg-light px-1 small text-muted">คน</span>
                                         </div>
+                                        <div class="mt-1" style="font-size: 0.75rem; height: 1.1rem;"></div>
                                     </div>
-                                    <!-- ช่องคำนวณ: เงินรายหัว (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: เงินรายหัว (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว">
+                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว (บาท/คน)">
                                             เงินรายหัว
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_pr_head_total_1" placeholder="0" oninput="onCustomActionPlanTotal('pr_head_1')" onchange="saveActionPlanBudget()" title="ยอดเงินรายหัว (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_pr_head_rate_1" value="1140">
+                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_pr_head_rate_1" placeholder="1140" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (อัตราเงินรายหัว)">
+                                            <input type="hidden" id="ap_pr_head_total_1" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-primary mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_pr_head_txt_1">0</span> บาท
                                         </div>
                                     </div>
-                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน">
+                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน (บาท/คน)">
                                             กิจกรรมพัฒนาผู้เรียน
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_pr_act_total_1" placeholder="0" oninput="onCustomActionPlanTotal('pr_act_1')" onchange="saveActionPlanBudget()" title="ยอดเงินกิจกรรมพัฒนาผู้เรียน (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_pr_act_rate_1" value="315">
+                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_pr_act_rate_1" placeholder="315" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (กิจกรรมพัฒนาผู้เรียน)">
+                                            <input type="hidden" id="ap_pr_act_total_1" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-info mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_pr_act_txt_1">0</span> บาท
                                         </div>
                                     </div>
                                 </div>
@@ -2415,24 +2423,42 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- สรุปรวมใต้ตารางภาคเรียนที่ 1: เงินรายหัวรวม (อนุบาล + ประถม), กิจกรรมพัฒนารวม, รวมภาคเรียนที่ 1 -->
+                    <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center bg-white p-2 px-3 rounded-3 border gap-2 shadow-xs">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary px-3 py-1 small rounded-pill">
+                                <i class="fas fa-coins me-1"></i> ยอดรวมภาคเรียนที่ 1
+                            </span>
+                            <span class="fw-bold text-dark small">สรุปงบประมาณ (อนุบาล + ประถม):</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="p-1 px-3 rounded bg-primary-subtle border border-primary-subtle small text-center">
+                                <span class="text-primary fw-semibold" style="font-size: 0.75rem;">เงินรายหัวรวม: </span>
+                                <strong class="text-primary"><span id="ap_term1_head">0</span> บาท</strong>
+                            </div>
+                            <div class="p-1 px-3 rounded bg-info-subtle border border-info-subtle small text-center">
+                                <span class="text-info fw-semibold" style="font-size: 0.75rem;">กิจกรรมพัฒนารวม: </span>
+                                <strong class="text-info"><span id="ap_term1_act">0</span> บาท</strong>
+                            </div>
+                            <div class="p-1 px-3 rounded bg-danger-subtle border border-danger-subtle small text-center">
+                                <span class="text-danger fw-semibold" style="font-size: 0.75rem;">รวมภาคเรียนที่ 1: </span>
+                                <strong class="text-danger fs-6"><span id="ap_term1_total">0</span> บาท</strong>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- แถวแนวนอนที่ 2: ภาคเรียนที่ 2 (1 ต.ค. - 31 มี.ค.) -->
                 <div class="card card-custom p-3 mb-2 border-top border-4 border-success shadow-xs bg-light-subtle">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-success px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 2</span>
-                            <h6 class="text-success fw-bold m-0">ภาคเรียนที่ 2 (1 ต.ค. - 31 มี.ค.)</h6>
-                            <small class="text-muted">| ภาคเรียนที่ 2 (งวดที่ 1 ของปีงบประมาณ <span class="ap-fy2-text">2570</span>)</small>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <div>
-                                <span class="small text-muted me-1">รวมภาคเรียนที่ 2:</span>
-                                <span class="fw-bold fs-5 text-success"><span id="ap_term2_total" class="fw-bold">0</span></span>
-                            </div>
                             <button type="button" class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold shadow-xs" onclick="confirmTermBudget(2)">
                                 <i class="fas fa-check-circle me-1"></i> ยืนยัน
                             </button>
+                            <span class="badge bg-success px-3 py-1 fs-6 rounded-pill">ภาคเรียนที่ 2</span>
+                            <h6 class="text-success fw-bold m-0">ภาคเรียนที่ 2 (1 ต.ค. - 31 มี.ค.)</h6>
+                            <small class="text-muted">| ภาคเรียนที่ 2 (งวดที่ 1 ของปีงบประมาณ <span class="ap-fy2-text">2570</span>)</small>
                         </div>
                     </div>
 
@@ -2445,7 +2471,7 @@
                                     <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-2 py-0 small">อนุบาล</span>
                                 </div>
                                 
-                                <div class="row g-2 align-items-end mb-3">
+                                <div class="row g-2 align-items-start mb-3">
                                     <!-- ที่กรอกข้อมูล: จำนวนนักเรียน -->
                                     <div class="col-4">
                                         <label class="form-label small fw-bold text-secondary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="จำนวนนักเรียน (คน)">
@@ -2456,25 +2482,32 @@
                                             <input type="number" class="form-control fw-bold border-primary text-center px-1" id="ap_kg_students_2" min="0" placeholder="0" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()">
                                             <span class="input-group-text bg-light px-1 small text-muted">คน</span>
                                         </div>
+                                        <div class="mt-1" style="font-size: 0.75rem; height: 1.1rem;"></div>
                                     </div>
-                                    <!-- ช่องคำนวณ: เงินรายหัว (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: เงินรายหัว (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว">
+                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว (บาท/คน)">
                                             เงินรายหัว
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_kg_head_total_2" placeholder="0" oninput="onCustomActionPlanTotal('kg_head_2')" onchange="saveActionPlanBudget()" title="ยอดเงินรายหัว (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_kg_head_rate_2" value="1020">
+                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_kg_head_rate_2" placeholder="1020" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (อัตราเงินรายหัว)">
+                                            <input type="hidden" id="ap_kg_head_total_2" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-primary mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_kg_head_txt_2">0</span> บาท
                                         </div>
                                     </div>
-                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน">
+                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน (บาท/คน)">
                                             กิจกรรมพัฒนาผู้เรียน
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_kg_act_total_2" placeholder="0" oninput="onCustomActionPlanTotal('kg_act_2')" onchange="saveActionPlanBudget()" title="ยอดเงินกิจกรรมพัฒนาผู้เรียน (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_kg_act_rate_2" value="285">
+                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_kg_act_rate_2" placeholder="285" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (กิจกรรมพัฒนาผู้เรียน)">
+                                            <input type="hidden" id="ap_kg_act_total_2" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-info mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_kg_act_txt_2">0</span> บาท
                                         </div>
                                     </div>
                                 </div>
@@ -2494,7 +2527,7 @@
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0 small">ประถม</span>
                                 </div>
                                 
-                                <div class="row g-2 align-items-end mb-3">
+                                <div class="row g-2 align-items-start mb-3">
                                     <!-- ที่กรอกข้อมูล: จำนวนนักเรียน -->
                                     <div class="col-4">
                                         <label class="form-label small fw-bold text-secondary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="จำนวนนักเรียน (คน)">
@@ -2505,25 +2538,32 @@
                                             <input type="number" class="form-control fw-bold border-primary text-center px-1" id="ap_pr_students_2" min="0" placeholder="0" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()">
                                             <span class="input-group-text bg-light px-1 small text-muted">คน</span>
                                         </div>
+                                        <div class="mt-1" style="font-size: 0.75rem; height: 1.1rem;"></div>
                                     </div>
-                                    <!-- ช่องคำนวณ: เงินรายหัว (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: เงินรายหัว (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว">
+                                        <label class="form-label small fw-bold text-primary mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="เงินรายหัว (บาท/คน)">
                                             เงินรายหัว
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_pr_head_total_2" placeholder="0" oninput="onCustomActionPlanTotal('pr_head_2')" onchange="saveActionPlanBudget()" title="ยอดเงินรายหัว (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_pr_head_rate_2" value="1140">
+                                            <input type="number" class="form-control fw-bold text-end border-primary text-primary bg-primary-subtle px-1" id="ap_pr_head_rate_2" placeholder="1140" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (อัตราเงินรายหัว)">
+                                            <input type="hidden" id="ap_pr_head_total_2" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-primary mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_pr_head_txt_2">0</span> บาท
                                         </div>
                                     </div>
-                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (ไม่มีข้อมูลยอดเงินบอกด้านบน) -->
+                                    <!-- ช่องคำนวณ: กิจกรรมพัฒนาผู้เรียน (กรอกจำนวนเงินต่อคน) -->
                                     <div class="col-4">
-                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน">
+                                        <label class="form-label small fw-bold text-info mb-1 text-truncate d-block" style="font-size: 0.78rem;" title="กิจกรรมพัฒนาผู้เรียน (บาท/คน)">
                                             กิจกรรมพัฒนาผู้เรียน
                                         </label>
                                         <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_pr_act_total_2" placeholder="0" oninput="onCustomActionPlanTotal('pr_act_2')" onchange="saveActionPlanBudget()" title="ยอดเงินกิจกรรมพัฒนาผู้เรียน (คำนวณอัตโนมัติ)">
-                                            <input type="hidden" id="ap_pr_act_rate_2" value="315">
+                                            <input type="number" class="form-control fw-bold text-end border-info text-info bg-info-subtle px-1" id="ap_pr_act_rate_2" placeholder="315" oninput="calcActionPlanBudget()" onchange="saveActionPlanBudget()" title="จำนวนเงินที่กรอก (กิจกรรมพัฒนาผู้เรียน)">
+                                            <input type="hidden" id="ap_pr_act_total_2" value="0">
+                                        </div>
+                                        <div class="text-end fw-bold text-info mt-1" style="font-size: 0.75rem;">
+                                            ยอดรวม: <span id="ap_pr_act_txt_2">0</span> บาท
                                         </div>
                                     </div>
                                 </div>
@@ -2535,62 +2575,55 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- สรุปงบประมาณการทั้งปีการศึกษา (ใส่หัวข้อใหญ่ และปรับตัวเลขให้เล็กลง) -->
-            <div class="card card-custom p-3 p-md-4 mb-4 shadow-sm border-top border-4 border-primary">
-                <!-- หัวข้อใหญ่ด้านบนช่อง งบประมาณการทั้งปีการศึกษา -->
-                <div class="mb-3 pb-2 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <h5 class="fw-bold text-dark m-0 d-flex align-items-center">
-                        <i class="fas fa-coins text-warning me-2"></i>งบประมาณการทั้งปีการศึกษา
-                    </h5>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 small rounded-pill fw-semibold">
-                        <i class="fas fa-calculator me-1"></i>ยอดคำนวณตามเกณฑ์จัดสรรจริง (ภาคเรียนที่ 1 + 2)
-                    </span>
-                </div>
-
-                <div class="row g-3">
-                    <!-- ช่อง 1: รายหัวทั้งหมด -->
-                    <div class="col-md-4">
-                        <div class="card card-custom p-3 h-100 border-start border-4 border-primary shadow-xs bg-light-subtle">
-                            <span class="text-muted small fw-bold d-block" style="font-size: 0.78rem;">งบประมาณเงินรายหัวทั้งหมด (ภาค 1 + 2)</span>
-                            <h4 class="text-primary fw-bold my-1 text-start" style="font-size: 1.35rem;">
-                                <span id="apGrandHeadTotal">0</span>
-                            </h4>
-                            <div class="text-muted text-nowrap mt-1" style="font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis;">
-                                อนุบาล: <strong class="text-dark"><span id="apSummaryKgHead">0</span></strong> &nbsp;|&nbsp; ประถม: <strong class="text-dark"><span id="apSummaryPrHead">0</span></strong>
+                    <!-- สรุปรวมใต้ตารางภาคเรียนที่ 2: เงินรายหัวรวม (อนุบาล + ประถม), กิจกรรมพัฒนารวม, รวมภาคเรียนที่ 2 -->
+                    <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center bg-white p-2 px-3 rounded-3 border gap-2 shadow-xs">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success px-3 py-1 small rounded-pill">
+                                <i class="fas fa-coins me-1"></i> ยอดรวมภาคเรียนที่ 2
+                            </span>
+                            <span class="fw-bold text-dark small">สรุปงบประมาณ (อนุบาล + ประถม):</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="p-1 px-3 rounded bg-primary-subtle border border-primary-subtle small text-center">
+                                <span class="text-primary fw-semibold" style="font-size: 0.75rem;">เงินรายหัวรวม: </span>
+                                <strong class="text-primary"><span id="ap_term2_head">0</span> บาท</strong>
+                            </div>
+                            <div class="p-1 px-3 rounded bg-info-subtle border border-info-subtle small text-center">
+                                <span class="text-info fw-semibold" style="font-size: 0.75rem;">กิจกรรมพัฒนารวม: </span>
+                                <strong class="text-info"><span id="ap_term2_act">0</span> บาท</strong>
+                            </div>
+                            <div class="p-1 px-3 rounded bg-danger-subtle border border-danger-subtle small text-center">
+                                <span class="text-danger fw-semibold" style="font-size: 0.75rem;">รวมภาคเรียนที่ 2: </span>
+                                <strong class="text-danger fs-6"><span id="ap_term2_total">0</span> บาท</strong>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- ช่อง 2: กิจกรรมพัฒนาผู้เรียนทั้งหมด -->
-                    <div class="col-md-4">
-                        <div class="card card-custom p-3 h-100 border-start border-4 border-info shadow-xs bg-light-subtle">
-                            <span class="text-muted small fw-bold d-block" style="font-size: 0.78rem;">งบกิจกรรมพัฒนาผู้เรียนทั้งหมด (ภาค 1 + 2)</span>
-                            <h4 class="text-info fw-bold my-1 text-start" style="font-size: 1.35rem;">
-                                <span id="apGrandActTotal">0</span>
-                            </h4>
-                            <div class="text-muted text-nowrap mt-1" style="font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis;">
-                                อนุบาล: <strong class="text-dark"><span id="apSummaryKgAct">0</span></strong> &nbsp;|&nbsp; ประถม: <strong class="text-dark"><span id="apSummaryPrAct">0</span></strong>
-                            </div>
-                        </div>
+                <!-- สรุปรวมตามรายการของทั้งปีการศึกษา (เงินรายหัวรวม, กิจกรรมพัฒนารวม, ยอดรวมทั้งสิ้น) -->
+                <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center bg-white p-3 rounded-3 border gap-2 shadow-xs">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-danger px-3 py-1 fs-6 rounded-pill"><i class="fas fa-coins me-1"></i> ยอดรวมทั้งปีการศึกษา</span>
+                        <span class="fw-bold text-dark">สรุปคำนวณรวมทั้งปี (ภาค 1 + 2):</span>
                     </div>
-
-                    <!-- ช่อง 3: รวมงบประมาณทั้งสิ้น -->
-                    <div class="col-md-4">
-                        <div class="card card-custom p-3 h-100 border-start border-4 border-danger shadow-xs bg-light-subtle">
-                            <span class="text-danger small fw-bold d-block" style="font-size: 0.78rem;">รวมงบประมาณทั้งสิ้น (ปีการศึกษา)</span>
-                            <h4 class="text-danger fw-bold my-1 text-start" style="font-size: 1.35rem;">
-                                <span id="apGrandTotal">0</span>
-                            </h4>
-                            <div class="text-muted text-nowrap mt-1" style="font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis;">
-                                ภาค 1: <strong class="text-dark"><span id="apSummaryTerm1">0</span></strong> &nbsp;|&nbsp; ภาค 2: <strong class="text-dark"><span id="apSummaryTerm2">0</span></strong>
-                            </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="p-1 px-3 rounded bg-primary-subtle border border-primary-subtle small text-center">
+                            <div class="text-primary fw-bold" style="font-size: 0.75rem;"><i class="fas fa-coins me-1"></i>เงินรายหัวรวม</div>
+                            <strong class="text-primary fs-6"><span id="ap_bar_grand_head">0</span> บาท</strong>
+                        </div>
+                        <div class="p-1 px-3 rounded bg-info-subtle border border-info-subtle small text-center">
+                            <div class="text-info fw-bold" style="font-size: 0.75rem;"><i class="fas fa-tasks me-1"></i>กิจกรรมพัฒนารวม</div>
+                            <strong class="text-info fs-6"><span id="ap_bar_grand_act">0</span> บาท</strong>
+                        </div>
+                        <div class="p-1 px-3 rounded bg-danger-subtle border border-danger-subtle small text-center">
+                            <div class="text-danger fw-bold" style="font-size: 0.75rem;"><i class="fas fa-wallet me-1"></i>รวมงบประมาณทั้งสิ้น</div>
+                            <strong class="text-danger fs-6"><span id="ap_bar_grand_total">0</span> บาท</strong>
                         </div>
                     </div>
                 </div>
             </div>
+
 
             <!-- สรุปงบประมาณการบริหารงานฝ่ายต่าง ๆ ประจำปี (ย้ายจาก Dashboard มาอยู่ใต้งบประมาณทั้งหมด พับย่อไว้ แล้วสามารถขยายดูได้) -->
             <div class="card card-custom mb-4 border-top border-4 border-secondary shadow-sm">
@@ -2730,7 +2763,7 @@
 
                 <!-- ตารางโครงการและกิจกรรม (ลบช่องสถานะออก ปรับพอดีหน้าจอ ตัวอักษรไม่เกินช่อง 6 คอลัมน์) -->
                 
-                <!-- แถบปุ่มจัดการด้านบนตาราง: รวมโครงการ, เพิ่มโครงการ/กิจกรรม, คัดลอกจากปีก่อน (ลบปุ่มรีเซ็ตออกตามสั่ง) -->
+                <!-- แถบปุ่มจัดการด้านบนตาราง: รวมโครงการ, ปุ่มล็อค/ปลดล็อครายจ่าย, เพิ่มโครงการ/กิจกรรม, คัดลอกจากปีก่อน -->
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 px-1 gap-2">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 small rounded-pill">
@@ -2738,6 +2771,9 @@
                         </span>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold shadow-xs" id="btnToggleApExpenseLock" onclick="toggleActionPlanExpenseLock()" title="คลิกเพื่อล็อคไม่ให้แก้ไขรายจ่ายได้">
+                            <i class="fas fa-lock me-1"></i> ล็อค
+                        </button>
                         <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-xs fw-bold" onclick="openAddActionPlanProjectModal(currentActionPlanYear)">
                             <i class="fas fa-plus-circle me-1"></i> เพิ่มโครงการ / กิจกรรม
                         </button>
@@ -2754,7 +2790,12 @@
                                 <th style="width: 55px;" class="text-center py-2">ที่</th>
                                 <th class="text-start ps-3 py-2" style="width: auto;">โครงการ / กิจกรรม</th>
                                 <th style="width: 125px;" class="text-end pe-3 py-2">งบประมาณ</th>
-                                <th style="width: 130px;" class="text-end pe-3 py-2">รายจ่าย</th>
+                                <th style="width: 130px;" class="text-end pe-3 py-2">
+                                    รายจ่าย
+                                    <span id="apExpenseLockStatusBadge" class="d-none badge bg-danger text-white px-1 py-0 ms-1" style="font-size: 0.65rem;" title="รายจ่ายถูกล็อคอยู่">
+                                        <i class="fas fa-lock"></i> ล็อค
+                                    </span>
+                                </th>
                                 <th style="width: 125px;" class="text-end pe-3 py-2">คงเหลือ</th>
                                 <th style="width: 85px;" class="text-center py-2">จัดการ</th>
                             </tr>
@@ -3018,17 +3059,17 @@
                         (รายจ่าย)</span>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle table-sm mb-0" style="font-size: 0.85rem;">
+                    <table class="table table-bordered table-hover align-middle table-sm mb-0 w-100" style="font-size: 0.82rem; table-layout: fixed;">
                         <thead class="text-center"
                             style="background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe;">
                             <tr>
-                                <th width="4%" style="white-space: nowrap;">ลำดับ</th>
-                                <th width="10%" style="white-space: nowrap;">วันที่</th>
-                                <th width="46%" class="text-start ps-3">รายการใช้จ่าย / รายละเอียด</th>
-                                <th width="10%" style="white-space: nowrap;">หมวดรายได้</th>
-                                <th width="11%" class="text-end pe-3" style="white-space: nowrap;">จำนวนเงิน (บาท)</th>
-                                <th width="10%" style="white-space: nowrap;">แหล่งเงิน</th>
-                                <th width="9%" class="no-print text-center" style="white-space: nowrap;">จัดการ</th>
+                                <th style="width: 5%; white-space: nowrap;">ลำดับ</th>
+                                <th style="width: 10%; white-space: nowrap;">วันที่</th>
+                                <th style="width: 37%;" class="text-start ps-2">รายการใช้จ่าย / รายละเอียด</th>
+                                <th style="width: 13%; white-space: nowrap;">หมวดรายได้</th>
+                                <th style="width: 12%; white-space: nowrap;" class="text-end pe-2">จำนวนเงิน (บาท)</th>
+                                <th style="width: 12%; white-space: nowrap;">แหล่งเงิน</th>
+                                <th style="width: 11%; white-space: nowrap;" class="no-print text-center">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="secIncomeExpenseTable"></tbody>
@@ -8987,35 +9028,46 @@ function updateSoundUI() {
                 let cat = (e.data[5] || 'ระบุวัตถุประสงค์').trim();
                 let proj = (e.data[6] || '').trim();
                 let act = (e.data[7] || '').trim();
-                let srcVal = (e.data[8] || '').trim();
+                let rawSrc = (e.data[8] || '').trim();
+                let cleanSrc = rawSrc ? rawSrc.replace(/\s*\(.*?\)\s*/g, '').trim() : '';
+                let fullSrcText = cleanSrc || 'งบรายได้สถานศึกษา';
+                let shortSrc = getShortSource(fullSrcText);
                 let d = formatShortThaiDate(dateStr);
-                let srcText = srcVal || (cat ? `รายได้สถานศึกษา (${cat})` : 'รายได้สถานศึกษา');
 
-                let catBadge = `<span class="badge px-2 py-1 text-nowrap" style="background-color: #f3e8ff; color: #7c3aed; border: 1px solid #d8b4fe; font-size: 0.78rem;">${cat}</span>`;
-                let srcBadge = `<span class="badge px-2 py-1 text-nowrap" style="background-color: #f3e8ff; color: #7c3aed; border: 1px solid #d8b4fe; font-size: 0.78rem;">${srcText}</span>`;
+                let catBadge = `<span class="badge px-1 py-1 text-nowrap" style="background-color: #f3e8ff; color: #7c3aed; border: 1px solid #d8b4fe; font-size: 0.72rem;" title="${cat.replace(/"/g, '&quot;')}">${cat}</span>`;
+                let srcBadge = `<span class="badge px-2 py-1 text-nowrap" style="background-color: #f3e8ff; color: #7c3aed; border: 1px solid #d8b4fe; font-size: 0.75rem;" title="${fullSrcText.replace(/"/g, '&quot;')}">${shortSrc}</span>`;
+
+                // ย่อรายละเอียดและชื่อโครงการ/กิจกรรมหากยาวเกิน เพื่อความกะทัดรัดและสวยงาม
+                let shortDet = det.length > 55 ? det.substring(0, 52) + '...' : det;
 
                 let extraInfo = '';
                 if (proj || act) {
-                    extraInfo = '<div class="d-flex flex-wrap gap-1 mt-1">';
-                    if (proj) extraInfo += `<span class="badge bg-light text-primary border border-primary-subtle small text-nowrap" style="font-size: 0.75rem;"><i class="fas fa-project-diagram me-1"></i>${proj}</span>`;
-                    if (act) extraInfo += `<span class="badge bg-light text-purple border small text-nowrap" style="color:#7c3aed; font-size: 0.75rem;"><i class="fas fa-tasks me-1"></i>${act}</span>`;
+                    extraInfo = '<div class="mt-1 d-flex flex-column gap-1" style="max-width: 100%; width: 100%;">';
+                    if (proj) {
+                        let shortProj = proj.length > 45 ? proj.substring(0, 42) + '...' : proj;
+                        extraInfo += `<div class="p-1 px-2 rounded bg-light text-primary border border-primary-subtle" style="font-size: 0.72rem; line-height: 1.3; white-space: normal; word-break: break-word; overflow-wrap: anywhere;" title="${proj.replace(/"/g, '&quot;')}"><i class="fas fa-project-diagram me-1 text-primary"></i>${shortProj}</div>`;
+                    }
+                    if (act) {
+                        let shortAct = act.length > 45 ? act.substring(0, 42) + '...' : act;
+                        extraInfo += `<div class="p-1 px-2 rounded bg-light border" style="color: #6b21a8; border-color: #d8b4fe !important; font-size: 0.72rem; line-height: 1.3; white-space: normal; word-break: break-word; overflow-wrap: anywhere;" title="${act.replace(/"/g, '&quot;')}"><i class="fas fa-tasks me-1 text-purple" style="color:#7c3aed;"></i>${shortAct}</div>`;
+                    }
                     extraInfo += '</div>';
                 }
 
                 htmlIncome += `<tr>
-                <td class="text-center text-muted fw-bold text-nowrap">${i + 1}</td>
-                <td class="text-center text-nowrap">${d}</td>
-                <td class="text-start ps-3">
-                    <div class="fw-bold text-dark" style="font-size: 0.88rem;"><i class="fas fa-school text-purple me-2" style="color:#7c3aed;"></i>${det}</div>
+                <td class="text-center text-muted fw-bold" style="white-space: nowrap;">${i + 1}</td>
+                <td class="text-center" style="white-space: nowrap;">${d}</td>
+                <td class="text-start ps-2 pe-2" style="word-break: break-word; overflow-wrap: anywhere; max-width: 0; overflow: hidden;">
+                    <div class="fw-bold text-dark" style="font-size: 0.84rem; line-height: 1.35; word-break: break-word; overflow-wrap: anywhere;" title="${det.replace(/"/g, '&quot;')}"><i class="fas fa-school text-purple me-1" style="color:#7c3aed;"></i>${shortDet}</div>
                     ${extraInfo}
                 </td>
-                <td class="text-center text-nowrap">${catBadge}</td>
-                <td class="text-end pe-3 fw-bold text-danger text-nowrap">${formatMoney(amt, true)}</td>
-                <td class="text-center text-nowrap">${srcBadge}</td>
-                <td class="text-center no-print text-nowrap">
-                    <div class="d-inline-flex gap-1 justify-content-center" style="white-space: nowrap;">
-                        <button class="btn btn-sm btn-warning" onclick="openEditIncome(${rowId})" title="แก้ไข"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteRec('งบรายได้สถานศึกษา', ${rowId})" title="ลบ"><i class="fas fa-trash"></i></button>
+                <td class="text-center">${catBadge}</td>
+                <td class="text-end pe-2 fw-bold text-danger" style="white-space: nowrap;">${formatMoney(amt, true)}</td>
+                <td class="text-center">${srcBadge}</td>
+                <td class="text-center no-print" style="white-space: nowrap;">
+                    <div class="d-inline-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-warning py-0 px-2" onclick="openEditIncome(${rowId})" title="แก้ไข" style="font-size: 0.75rem;"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger py-0 px-2" onclick="deleteRec('งบรายได้สถานศึกษา', ${rowId})" title="ลบ" style="font-size: 0.75rem;"><i class="fas fa-trash"></i></button>
                     </div>
                 </td>
             </tr>`;
@@ -9038,7 +9090,7 @@ function updateSoundUI() {
             if (!src) return '-';
             let s = src.toString().trim();
             if (!s || s === '-') return '-';
-            if (s === 'งบรายได้สถานศึกษา' || s === 'รายได้สถานศึกษา') return 'รายได้ฯ';
+            if (s === 'งบรายได้สถานศึกษา' || s === 'รายได้สถานศึกษา') return 'งบรายได้ฯ';
             if (s === 'เงินบริจาค') return 'บริจาค';
             if (s.includes('จ้างครู')) return 'จ้างครูฯ';
             if (s.includes('บำรุงการศึกษา') || s === 'บำรุงการศึกษา') return 'บำรุงฯ';
@@ -13003,38 +13055,38 @@ function updateSoundUI() {
                 if (el) el.value = (val !== undefined && val !== null) ? val : 0;
             };
 
+            // ดึงค่าอัตราเงินที่กรอก (หากมีค่าผิดปกติที่เคยเซฟเป็นยอดรวมหลักหมื่นให้ fallback เป็นอัตรามาตรฐาน)
+            let kg_hr1 = (bData.kg_head_rate_1 && bData.kg_head_rate_1 <= 5000) ? bData.kg_head_rate_1 : AP_STANDARD_RATES.kg_head;
+            let kg_ar1 = (bData.kg_act_rate_1 && bData.kg_act_rate_1 <= 5000) ? bData.kg_act_rate_1 : AP_STANDARD_RATES.kg_act;
+            let pr_hr1 = (bData.pr_head_rate_1 && bData.pr_head_rate_1 <= 5000) ? bData.pr_head_rate_1 : AP_STANDARD_RATES.pr_head;
+            let pr_ar1 = (bData.pr_act_rate_1 && bData.pr_act_rate_1 <= 5000) ? bData.pr_act_rate_1 : AP_STANDARD_RATES.pr_act;
+
+            let kg_hr2 = (bData.kg_head_rate_2 && bData.kg_head_rate_2 <= 5000) ? bData.kg_head_rate_2 : AP_STANDARD_RATES.kg_head;
+            let kg_ar2 = (bData.kg_act_rate_2 && bData.kg_act_rate_2 <= 5000) ? bData.kg_act_rate_2 : AP_STANDARD_RATES.kg_act;
+            let pr_hr2 = (bData.pr_head_rate_2 && bData.pr_head_rate_2 <= 5000) ? bData.pr_head_rate_2 : AP_STANDARD_RATES.pr_head;
+            let pr_ar2 = (bData.pr_act_rate_2 && bData.pr_act_rate_2 <= 5000) ? bData.pr_act_rate_2 : AP_STANDARD_RATES.pr_act;
+
             setVal('ap_kg_students_1', bData.kg_students_1);
-            setVal('ap_kg_head_rate_1', bData.kg_head_rate_1 || AP_STANDARD_RATES.kg_head);
-            setVal('ap_kg_head_total_1', bData.kg_head_total_1);
-            setVal('ap_kg_act_rate_1', bData.kg_act_rate_1 || AP_STANDARD_RATES.kg_act);
-            setVal('ap_kg_act_total_1', bData.kg_act_total_1);
+            setVal('ap_kg_head_rate_1', kg_hr1);
+            setVal('ap_kg_act_rate_1', kg_ar1);
 
             setVal('ap_pr_students_1', bData.pr_students_1);
-            setVal('ap_pr_head_rate_1', bData.pr_head_rate_1 || AP_STANDARD_RATES.pr_head);
-            setVal('ap_pr_head_total_1', bData.pr_head_total_1);
-            setVal('ap_pr_act_rate_1', bData.pr_act_rate_1 || AP_STANDARD_RATES.pr_act);
-            setVal('ap_pr_act_total_1', bData.pr_act_total_1);
+            setVal('ap_pr_head_rate_1', pr_hr1);
+            setVal('ap_pr_act_rate_1', pr_ar1);
 
             setVal('ap_kg_students_2', bData.kg_students_2);
-            setVal('ap_kg_head_rate_2', bData.kg_head_rate_2 || AP_STANDARD_RATES.kg_head);
-            setVal('ap_kg_head_total_2', bData.kg_head_total_2);
-            setVal('ap_kg_act_rate_2', bData.kg_act_rate_2 || AP_STANDARD_RATES.kg_act);
-            setVal('ap_kg_act_total_2', bData.kg_act_total_2);
+            setVal('ap_kg_head_rate_2', kg_hr2);
+            setVal('ap_kg_act_rate_2', kg_ar2);
 
             setVal('ap_pr_students_2', bData.pr_students_2);
-            setVal('ap_pr_head_rate_2', bData.pr_head_rate_2 || AP_STANDARD_RATES.pr_head);
-            setVal('ap_pr_head_total_2', bData.pr_head_total_2);
-            setVal('ap_pr_act_rate_2', bData.pr_act_rate_2 || AP_STANDARD_RATES.pr_act);
-            setVal('ap_pr_act_total_2', bData.pr_act_total_2);
+            setVal('ap_pr_head_rate_2', pr_hr2);
+            setVal('ap_pr_act_rate_2', pr_ar2);
 
             calcActionPlanBudget(false);
         }
 
-        let isCustomActionPlanTotal = false;
         function onCustomActionPlanTotal(key) {
-            isCustomActionPlanTotal = true;
             calcActionPlanBudget(true);
-            isCustomActionPlanTotal = false;
         }
 
         function calcActionPlanBudget(save = true) {
@@ -13044,60 +13096,46 @@ function updateSoundUI() {
             };
 
             let kg_std_1 = getNum('ap_kg_students_1');
-            let kg_hr_1 = getNum('ap_kg_head_rate_1') || AP_STANDARD_RATES.kg_head;
-            let kg_ar_1 = getNum('ap_kg_act_rate_1') || AP_STANDARD_RATES.kg_act;
+            let kg_hr_1 = getNum('ap_kg_head_rate_1');
+            let kg_ar_1 = getNum('ap_kg_act_rate_1');
 
             let pr_std_1 = getNum('ap_pr_students_1');
-            let pr_hr_1 = getNum('ap_pr_head_rate_1') || AP_STANDARD_RATES.pr_head;
-            let pr_ar_1 = getNum('ap_pr_act_rate_1') || AP_STANDARD_RATES.pr_act;
+            let pr_hr_1 = getNum('ap_pr_head_rate_1');
+            let pr_ar_1 = getNum('ap_pr_act_rate_1');
 
             let kg_std_2 = getNum('ap_kg_students_2');
-            let kg_hr_2 = getNum('ap_kg_head_rate_2') || AP_STANDARD_RATES.kg_head;
-            let kg_ar_2 = getNum('ap_kg_act_rate_2') || AP_STANDARD_RATES.kg_act;
+            let kg_hr_2 = getNum('ap_kg_head_rate_2');
+            let kg_ar_2 = getNum('ap_kg_act_rate_2');
 
             let pr_std_2 = getNum('ap_pr_students_2');
-            let pr_hr_2 = getNum('ap_pr_head_rate_2') || AP_STANDARD_RATES.pr_head;
-            let pr_ar_2 = getNum('ap_pr_act_rate_2') || AP_STANDARD_RATES.pr_act;
+            let pr_hr_2 = getNum('ap_pr_head_rate_2');
+            let pr_ar_2 = getNum('ap_pr_act_rate_2');
 
-            let kg_ht_1, kg_at_1, pr_ht_1, pr_at_1;
-            let kg_ht_2, kg_at_2, pr_ht_2, pr_at_2;
+            // ยอดรวม = จำนวนเงินที่กรอก * จำนวนนักเรียน
+            let kg_ht_1 = kg_std_1 * kg_hr_1;
+            let kg_at_1 = kg_std_1 * kg_ar_1;
+            let pr_ht_1 = pr_std_1 * pr_hr_1;
+            let pr_at_1 = pr_std_1 * pr_ar_1;
 
-            if (isCustomActionPlanTotal) {
-                kg_ht_1 = getNum('ap_kg_head_total_1');
-                kg_at_1 = getNum('ap_kg_act_total_1');
-                pr_ht_1 = getNum('ap_pr_head_total_1');
-                pr_at_1 = getNum('ap_pr_act_total_1');
+            let kg_ht_2 = kg_std_2 * kg_hr_2;
+            let kg_at_2 = kg_std_2 * kg_ar_2;
+            let pr_ht_2 = pr_std_2 * pr_hr_2;
+            let pr_at_2 = pr_std_2 * pr_ar_2;
 
-                kg_ht_2 = getNum('ap_kg_head_total_2');
-                kg_at_2 = getNum('ap_kg_act_total_2');
-                pr_ht_2 = getNum('ap_pr_head_total_2');
-                pr_at_2 = getNum('ap_pr_act_total_2');
-            } else {
-                kg_ht_1 = kg_std_1 * kg_hr_1;
-                kg_at_1 = kg_std_1 * kg_ar_1;
-                pr_ht_1 = pr_std_1 * pr_hr_1;
-                pr_at_1 = pr_std_1 * pr_ar_1;
+            const setVal = (id, val) => {
+                let el = document.getElementById(id);
+                if (el) el.value = Math.round(val);
+            };
 
-                kg_ht_2 = kg_std_2 * kg_hr_2;
-                kg_at_2 = kg_std_2 * kg_ar_2;
-                pr_ht_2 = pr_std_2 * pr_hr_2;
-                pr_at_2 = pr_std_2 * pr_ar_2;
+            setVal('ap_kg_head_total_1', kg_ht_1);
+            setVal('ap_kg_act_total_1', kg_at_1);
+            setVal('ap_pr_head_total_1', pr_ht_1);
+            setVal('ap_pr_act_total_1', pr_at_1);
 
-                const setVal = (id, val) => {
-                    let el = document.getElementById(id);
-                    if (el && document.activeElement !== el) el.value = Math.round(val);
-                };
-
-                setVal('ap_kg_head_total_1', kg_ht_1);
-                setVal('ap_kg_act_total_1', kg_at_1);
-                setVal('ap_pr_head_total_1', pr_ht_1);
-                setVal('ap_pr_act_total_1', pr_at_1);
-
-                setVal('ap_kg_head_total_2', kg_ht_2);
-                setVal('ap_kg_act_total_2', kg_at_2);
-                setVal('ap_pr_head_total_2', pr_ht_2);
-                setVal('ap_pr_act_total_2', pr_at_2);
-            }
+            setVal('ap_kg_head_total_2', kg_ht_2);
+            setVal('ap_kg_act_total_2', kg_at_2);
+            setVal('ap_pr_head_total_2', pr_ht_2);
+            setVal('ap_pr_act_total_2', pr_at_2);
 
             let subtotal_kg_1 = kg_ht_1 + kg_at_1;
             let subtotal_pr_1 = pr_ht_1 + pr_at_1;
@@ -13120,6 +13158,28 @@ function updateSoundUI() {
             setText('ap_subtotal_pr_2', subtotal_pr_2);
             setText('ap_term2_total', term2_total);
 
+            // แสดงยอดรวมใต้ช่องในแต่ละรายการ (เงินรายหัว และ กิจกรรมพัฒนาผู้เรียน)
+            setText('ap_kg_head_txt_1', kg_ht_1);
+            setText('ap_kg_act_txt_1', kg_at_1);
+            setText('ap_pr_head_txt_1', pr_ht_1);
+            setText('ap_pr_act_txt_1', pr_at_1);
+
+            setText('ap_kg_head_txt_2', kg_ht_2);
+            setText('ap_kg_act_txt_2', kg_at_2);
+            setText('ap_pr_head_txt_2', pr_ht_2);
+            setText('ap_pr_act_txt_2', pr_at_2);
+
+            // แสดงยอดรวมแยกตามรายการของแต่ละภาคเรียน
+            let term1_head = kg_ht_1 + pr_ht_1;
+            let term1_act = kg_at_1 + pr_at_1;
+            setText('ap_term1_head', term1_head);
+            setText('ap_term1_act', term1_act);
+
+            let term2_head = kg_ht_2 + pr_ht_2;
+            let term2_act = kg_at_2 + pr_at_2;
+            setText('ap_term2_head', term2_head);
+            setText('ap_term2_act', term2_act);
+
             let grandKgHead = kg_ht_1 + kg_ht_2;
             let grandPrHead = pr_ht_1 + pr_ht_2;
             let grandHeadTotal = grandKgHead + grandPrHead;
@@ -13141,6 +13201,11 @@ function updateSoundUI() {
             setText('apGrandTotal', grandTotal);
             setText('apSummaryTerm1', term1_total);
             setText('apSummaryTerm2', term2_total);
+
+            // อัปเดตแถบสรุปรวมท้ายการ์ดคำนวณ
+            setText('ap_bar_grand_head', grandHeadTotal);
+            setText('ap_bar_grand_act', grandActTotal);
+            setText('ap_bar_grand_total', grandTotal);
 
             if (save) {
                 saveActionPlanBudget(false);
@@ -13236,8 +13301,125 @@ function updateSoundUI() {
             if (currentVal) select.value = currentVal;
         }
 
+        const AP_EXPENSE_LOCK_KEY = 'SCHOOL_AP_EXPENSE_LOCK_V1';
+
+        function isActionPlanExpenseLocked() {
+            try {
+                let yKey = (currentActionPlanYear || 2569).toString();
+                let saved = localStorage.getItem(AP_EXPENSE_LOCK_KEY);
+                let lockStore = saved ? JSON.parse(saved) : {};
+                return !!lockStore[yKey];
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setActionPlanExpenseLocked(locked) {
+            try {
+                let yKey = (currentActionPlanYear || 2569).toString();
+                let saved = localStorage.getItem(AP_EXPENSE_LOCK_KEY);
+                let lockStore = saved ? JSON.parse(saved) : {};
+                if (locked) {
+                    lockStore[yKey] = true;
+                } else {
+                    delete lockStore[yKey];
+                }
+                localStorage.setItem(AP_EXPENSE_LOCK_KEY, JSON.stringify(lockStore));
+            } catch (e) {}
+        }
+
+        function toggleActionPlanExpenseLock() {
+            let currentlyLocked = isActionPlanExpenseLocked();
+            let newLocked = !currentlyLocked;
+            setActionPlanExpenseLocked(newLocked);
+            updateActionPlanExpenseLockUI();
+
+            if (typeof playUiSound === 'function') playUiSound(newLocked ? 'click' : 'success');
+            if (typeof Swal !== 'undefined') {
+                if (newLocked) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'ล็อครายจ่ายเรียบร้อย',
+                        text: 'ไม่สามารถแก้ไขรายจ่ายในกิจกรรมได้ (กด "ปลดล็อค" เมื่อต้องการแก้ไข)',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ปลดล็อคเรียบร้อย',
+                        text: 'สามารถพิมพ์แก้ไขรายจ่ายในกิจกรรมได้แล้ว',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            }
+        }
+
+        function updateActionPlanExpenseLockUI() {
+            let locked = isActionPlanExpenseLocked();
+            let btn = document.getElementById('btnToggleApExpenseLock');
+            if (btn) {
+                if (locked) {
+                    btn.className = 'btn btn-sm btn-danger rounded-pill px-3 fw-bold shadow-xs';
+                    btn.innerHTML = '<i class="fas fa-unlock me-1"></i> ปลดล็อค';
+                    btn.title = 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดเพื่อปลดล็อคให้แก้ไขรายจ่ายได้';
+                } else {
+                    btn.className = 'btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold shadow-xs';
+                    btn.innerHTML = '<i class="fas fa-lock me-1"></i> ล็อค';
+                    btn.title = 'คลิกเพื่อล็อคไม่ให้แก้ไขรายจ่ายได้';
+                }
+            }
+
+            let badge = document.getElementById('apExpenseLockStatusBadge');
+            if (badge) {
+                if (locked) {
+                    badge.classList.remove('d-none');
+                } else {
+                    badge.classList.add('d-none');
+                }
+            }
+
+            document.querySelectorAll('.ap-act-expense-input').forEach(input => {
+                if (locked) {
+                    input.disabled = true;
+                    input.readOnly = true;
+                    input.style.cursor = 'not-allowed';
+                    input.style.backgroundColor = '#e9ecef';
+                    input.style.opacity = '0.65';
+                    input.title = 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดปุ่ม "ปลดล็อค" ด้านบนตารางเพื่อแก้ไข';
+                } else {
+                    input.disabled = false;
+                    input.readOnly = false;
+                    input.style.cursor = 'text';
+                    input.title = 'พิมพ์กรอกรายจ่ายจริงของกิจกรรมนี้ (ตัวเลขจางๆ คือยอดดึงจากระบบ)';
+                    let row = input.closest('.ap-activity-row');
+                    let pName = row ? (row.getAttribute('data-pname') || '') : '';
+                    let aName = row ? (row.getAttribute('data-aname') || '') : '';
+                    let yKey = (currentActionPlanYear || 2569).toString();
+                    let actExpStore = getActionPlanActivityExpenses();
+                    let hasCustom = (actExpStore[yKey] && actExpStore[yKey][pName] && actExpStore[yKey][pName][aName] !== undefined && actExpStore[yKey][pName][aName] !== null);
+                    if (hasCustom) {
+                        input.style.color = '#dc3545';
+                        input.style.fontWeight = 'bold';
+                        input.style.backgroundColor = '#fff';
+                        input.style.opacity = '1';
+                    } else {
+                        input.style.color = '#6c757d';
+                        input.style.fontWeight = '500';
+                        input.style.backgroundColor = '#f8f9fa';
+                        input.style.opacity = '0.65';
+                    }
+                }
+            });
+        }
+
         // จัดการรายจ่ายในระดับกิจกรรมต่างๆ (ไม่กรอกช่องเดียวกับโครงการ)
         function onActionPlanActivityExpenseChange(pName, aName, inputEl) {
+            if (isActionPlanExpenseLocked()) {
+                if (inputEl && inputEl.blur) inputEl.blur();
+                return;
+            }
             if (pName && pName.nodeType) {
                 inputEl = pName;
                 let row = inputEl.closest('.ap-activity-row');
@@ -13842,6 +14024,15 @@ function updateSoundUI() {
                         ? 'color: #dc3545; font-weight: bold; background-color: #fff;'
                         : 'color: #6c757d; font-weight: 500; opacity: 0.65; background-color: #f8f9fa;';
 
+                    let isLocked = isActionPlanExpenseLocked();
+                    let lockAttrs = isLocked ? 'disabled readonly' : '';
+                    let currentInputStyle = isLocked
+                        ? 'background-color: #e9ecef; cursor: not-allowed; opacity: 0.65;'
+                        : inputStyle;
+                    let inputTitle = isLocked
+                        ? 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดปุ่ม "ปลดล็อค" ด้านบนตารางเพื่อแก้ไข'
+                        : 'พิมพ์กรอกรายจ่ายจริงของกิจกรรมนี้ (ตัวเลขจางๆ คือยอดดึงจากระบบ)';
+
                     let placeholderText = formatMoney(actualASpent, false);
 
                     // แถวกิจกรรม: ช่องจำนวนเงินตัด ฿ ออก, ไม่ชิดเกินไป (pe-3)
@@ -13859,14 +14050,15 @@ function updateSoundUI() {
                         <td class="text-end pe-3 py-1 text-muted fw-semibold" style="font-size: 0.82rem;">${aBudget > 0 ? formatMoney(aBudget, false) : '-'}</td>
                         <td class="text-end pe-3 py-1">
                             <input type="number" step="any" class="form-control form-control-sm text-end ap-act-expense-input px-2 py-0" 
-                                style="${inputStyle} font-size: 0.82rem; height: 25px; max-width: 105px; display: inline-block;" 
+                                style="${currentInputStyle} font-size: 0.82rem; height: 25px; max-width: 105px; display: inline-block;" 
                                 value="${hasCustom ? currentASpent : ''}" 
                                 placeholder="${placeholderText}" 
+                                ${lockAttrs}
                                 onfocus="this.select()" 
                                 onwheel="this.blur()" 
                                 onkeydown="if(event.key==='ArrowUp'||event.key==='ArrowDown')event.preventDefault();" 
                                 oninput="onActionPlanActivityExpenseChange(this)" 
-                                title="พิมพ์กรอกรายจ่ายจริงของกิจกรรมนี้ (ตัวเลขจางๆ คือยอดดึงจากระบบ)">
+                                title="${inputTitle}">
                         </td>
                         <td class="text-end pe-3 py-1 ap-act-remain-cell ${aRemain < 0 ? 'text-danger fw-bold' : 'text-success fw-semibold'}" style="font-size: 0.82rem;">
                             ${aBudget > 0 ? formatMoney(aRemain, false) : '-'}
@@ -13931,6 +14123,9 @@ function updateSoundUI() {
 
             // คำนวณหักรายจ่ายออกจากยอดงบประมาณโครงการทั้งหมด
             refreshActionPlanTopSummaryCards();
+
+            // ซิงค์สถานะปุ่มล็อคและช่องกรอกรายจ่าย
+            updateActionPlanExpenseLockUI();
         }
 
         function cloneActionPlanProjects(fromYear, toYear, skipConfirm) {
