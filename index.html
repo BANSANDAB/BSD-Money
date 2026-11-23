@@ -6253,6 +6253,42 @@ function updateSoundUI() {
                                 filteredData[sourceKey].push(row);
                             }
                         }
+                    } else if (sourceKey === 'withdrawals') {
+                        if (currentFY >= 2570) {
+                            // สำหรับปี 2570 เป็นต้นไป: รวมรายการขอเบิกของปีปัจจุบัน และโครงการเดิม (2569) ที่ยังดำเนินโครงการต่อในภาคเรียนที่ 2 ตามแผนปฏิบัติการประจำปี
+                            let pName = (row.data[2] || '').trim();
+                            let isCurrentFY = (rFY === currentFY);
+                            let isExistingProject = filteredData.projects.some(p => (p.data[1] || '').trim() === pName);
+                            if (isCurrentFY || isExistingProject) {
+                                filteredData[sourceKey].push(row);
+                            } else if (rFY < currentFY && pastData[sourceKey]) {
+                                pastData[sourceKey].push(row);
+                            }
+                        } else {
+                            if (rFY === currentFY) {
+                                filteredData[sourceKey].push(row);
+                            } else if (rFY < currentFY && pastData[sourceKey]) {
+                                pastData[sourceKey].push(row);
+                            }
+                        }
+                    } else if (sourceKey === 'withdrawals') {
+                        if (currentFY >= 2570) {
+                            // สำหรับปี 2570 เป็นต้นไป: รวมรายการขอเบิกของปีปัจจุบัน และโครงการเดิม (2569) ที่ยังดำเนินโครงการต่อในภาคเรียนที่ 2 ตามแผนปฏิบัติการประจำปี
+                            let pName = (row.data[2] || '').trim();
+                            let isCurrentFY = (rFY === currentFY);
+                            let isExistingProject = filteredData.projects.some(p => (p.data[1] || '').trim() === pName);
+                            if (isCurrentFY || isExistingProject) {
+                                filteredData[sourceKey].push(row);
+                            } else if (rFY < currentFY && pastData[sourceKey]) {
+                                pastData[sourceKey].push(row);
+                            }
+                        } else {
+                            if (rFY === currentFY) {
+                                filteredData[sourceKey].push(row);
+                            } else if (rFY < currentFY && pastData[sourceKey]) {
+                                pastData[sourceKey].push(row);
+                            }
+                        }
                     } else {
                         if (rFY === currentFY) {
                             filteredData[sourceKey].push(row);
@@ -7202,12 +7238,15 @@ function updateSoundUI() {
         }
 
         function onWithdrawProjectChange(pName) {
-            const proj = filteredData.projects.find(x => x.data[1] === pName);
+            pName = (pName || '').trim();
+            const proj = (filteredData.projects && filteredData.projects.find(x => (x.data[1] || '').trim() === pName))
+                      || (appData.projects && appData.projects.find(x => (x.data[1] || '').trim() === pName));
             if (!proj) return;
-            document.getElementById('wdOwner').value = proj.data[2];
-            document.getElementById('wdDept').value = proj.data[3];
+
+            document.getElementById('wdOwner').value = proj.data[2] || '';
+            document.getElementById('wdDept').value = proj.data[3] || '';
             let sourceDropdown = document.getElementById('wdSource');
-            let projSource = proj.data[4];
+            let projSource = (proj.data[4] || '').trim();
             let optionExists = Array.from(sourceDropdown.options).some(opt => opt.value === projSource);
             if (optionExists) sourceDropdown.value = projSource;
 
@@ -7219,10 +7258,23 @@ function updateSoundUI() {
             const fullB = Number(proj.data[5].toString().replace(/,/g, '')) || 0;
             document.getElementById('vFull').innerText = formatMoney(fullB);
 
+            // คำนวณยอดเบิกไปแล้วสะสมของโครงการนี้ตามแผนปฏิบัติการประจำปี (ต่อเนื่องข้ามปีงบประมาณจนสิ้นสุดโครงการ)
+            let projAcadYear = (proj.data[8] && proj.data[8].toString().trim()) ? parseInt(proj.data[8].toString().trim(), 10) : (currentActionPlanYear || 2569);
+
             let taken = 0;
-            if (filteredData.withdrawals) {
-                filteredData.withdrawals.filter(w => w.data[2] === pName).forEach(w => taken += Number(w.data[8].toString().replace(/,/g, '')) || 0);
-            }
+            let allWd = (appData && appData.withdrawals) ? appData.withdrawals : (filteredData.withdrawals || []);
+            allWd.forEach(w => {
+                let wProjName = (w.data[2] || '').trim();
+                if (wProjName !== pName) return;
+
+                let dInfo = (typeof parseDateInfo === 'function') ? parseDateInfo(w.data[1] || w.data[0]) : null;
+                let wAcadYear = (dInfo && dInfo.m && dInfo.y) ? ((dInfo.m >= 4) ? dInfo.y : (dInfo.y - 1)) : projAcadYear;
+
+                if (wAcadYear === projAcadYear) {
+                    taken += Number(String(w.data[8] || '').replace(/,/g, '')) || 0;
+                }
+            });
+
             document.getElementById('vTaken').innerText = formatMoney(taken);
             handleWithdrawCalc(document.getElementById('wdAmount').value);
         }
@@ -7342,15 +7394,37 @@ function updateSoundUI() {
         }
 
         function populateWithdrawProjectDropdown() {
-            let opt = '<option value="">-- เลือกโครงการ --</option>';
-            if (filteredData.projects) {
-                filteredData.projects.forEach(p => {
-                    let name = p.data[1];
-                    opt += `<option value="${name.replace(/"/g, "&quot;")}">${name}</option>`;
-                });
-            }
             let wdSelect = document.getElementById('wdProject');
-            if (wdSelect) wdSelect.innerHTML = opt;
+            if (!wdSelect) return;
+            let opt = '<option value="">-- เลือกโครงการ --</option>';
+            let projects = filteredData.projects || [];
+            if (projects.length === 0 && appData.projects) {
+                projects = appData.projects;
+            }
+
+            if (projects && projects.length > 0) {
+                if (currentFY >= 2570) {
+                    let q2Projects = projects.filter(p => p.isNewQ2Project);
+                    let q1Projects = projects.filter(p => !p.isNewQ2Project);
+
+                    let q2Opts = q2Projects.map(p => `<option value="${p.data[1].replace(/"/g, "&quot;")}">${p.data[1]}</option>`).join('');
+                    let q1Opts = q1Projects.map(p => `<option value="${p.data[1].replace(/"/g, "&quot;")}">${p.data[1]}</option>`).join('');
+
+                    if (q2Opts) opt += `<optgroup label="🔹 ภาคเรียนที่ 1 (โครงการใหม่ ${currentFY})">${q2Opts}</optgroup>`;
+                    if (q1Opts) opt += `<optgroup label="🔸 ภาคเรียนที่ 2 (โครงการเดิม ${currentFY - 1})">${q1Opts}</optgroup>`;
+                    if (!q2Opts && !q1Opts) {
+                        projects.forEach(p => {
+                            opt += `<option value="${p.data[1].replace(/"/g, "&quot;")}">${p.data[1]}</option>`;
+                        });
+                    }
+                } else {
+                    projects.forEach(p => {
+                        let name = p.data[1];
+                        opt += `<option value="${name.replace(/"/g, "&quot;")}">${name}</option>`;
+                    });
+                }
+            }
+            wdSelect.innerHTML = opt;
         }
 
         function renderWithdrawals(withdrawals) {
@@ -7457,7 +7531,8 @@ function updateSoundUI() {
 
         function openEditWithdraw(rowId) {
             currentEditRow = rowId;
-            let w = filteredData.withdrawals.find(x => x.rowNum === rowId);
+            let w = (appData.withdrawals || []).find(x => x.rowNum === rowId) || (filteredData.withdrawals || []).find(x => x.rowNum === rowId);
+            if (!w) return;
             let ewP = document.getElementById('ewProject');
             ewP.innerHTML = document.getElementById('wdProject').innerHTML;
             ewP.value = w.data[2];
@@ -7475,7 +7550,9 @@ function updateSoundUI() {
         }
 
         function updateEditWithdrawDropdown(pName) {
-            const proj = filteredData.projects.find(x => x.data[1] === pName);
+            pName = (pName || '').trim();
+            const proj = (filteredData.projects && filteredData.projects.find(x => (x.data[1] || '').trim() === pName))
+                      || (appData.projects && appData.projects.find(x => (x.data[1] || '').trim() === pName));
             if (!proj) return;
             document.getElementById('ewOwner').value = proj.data[2];
             document.getElementById('ewDept').value = proj.data[3];
@@ -7493,17 +7570,24 @@ function updateSoundUI() {
 
         function saveEditWithdraw() {
             let wOld = (filteredData.withdrawals || []).find(x => x.rowNum === currentEditRow);
-            let pName = document.getElementById('ewProject').value;
-            let proj = (filteredData.projects || []).find(x => x.data[1] === pName);
+            let pName = (document.getElementById('ewProject').value || '').trim();
+            let proj = (filteredData.projects || []).find(x => (x.data[1] || '').trim() === pName)
+                     || (appData.projects || []).find(x => (x.data[1] || '').trim() === pName);
             let fullB = proj ? (Number(proj.data[5].toString().replace(/[฿,\s]/g, '')) || 0) : 0;
+            let projAcadYear = (proj && proj.data[8]) ? parseInt(proj.data[8].toString().trim(), 10) : (currentActionPlanYear || 2569);
+
             let taken = 0;
-            if (filteredData.withdrawals) {
-                filteredData.withdrawals.forEach(w => {
-                    if (w.data[2] === pName && w.rowNum !== currentEditRow) {
-                        taken += Number(w.data[8].toString().replace(/[฿,\s]/g, '')) || 0;
+            let allWd = (appData && appData.withdrawals) ? appData.withdrawals : (filteredData.withdrawals || []);
+            allWd.forEach(w => {
+                let wProjName = (w.data[2] || '').trim();
+                if (wProjName === pName && w.rowNum !== currentEditRow) {
+                    let dInfo = (typeof parseDateInfo === 'function') ? parseDateInfo(w.data[1] || w.data[0]) : null;
+                    let wAcadYear = (dInfo && dInfo.m && dInfo.y) ? ((dInfo.m >= 4) ? dInfo.y : (dInfo.y - 1)) : projAcadYear;
+                    if (wAcadYear === projAcadYear) {
+                        taken += Number(String(w.data[8] || '').replace(/[฿,\s]/g, '')) || 0;
                     }
-                });
-            }
+                }
+            });
             let rawAmt = document.getElementById('ewAmount').value || '0';
             let amt = Number(rawAmt.replace(/,/g, '')) || 0;
             let formattedAmt = formatInputSatang(rawAmt);
