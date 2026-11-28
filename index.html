@@ -7116,10 +7116,14 @@ function updateSoundUI() {
             let str = dateStr.toString().trim();
             if (!str || str === '-') return "";
 
+            const thaiMonths = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            const thaiShortMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
             let mThai = str.match(/วันที่\s*(\d{1,2})\s*เดือน\s*([^\s]+)\s*พ\.?ศ\.?\s*(\d{4})/);
             if (mThai) {
                 let d = mThai[1].padStart(2, '0');
                 let mIdx = thaiMonths.indexOf(mThai[2]);
+                if (mIdx === -1) mIdx = thaiShortMonths.indexOf(mThai[2]);
                 let m = mIdx !== -1 ? (mIdx + 1).toString().padStart(2, '0') : '01';
                 let yr = mThai[3];
                 return `${d}/${m}/${yr}`;
@@ -7544,8 +7548,8 @@ function updateSoundUI() {
             document.getElementById('ewDept').value = w.data[6];
             document.getElementById('ewSource').value = w.data[7];
             document.getElementById('ewAmount').value = formatInputSatang(w.data[8]);
-            document.getElementById('ewAmountThai').value = thaiBaht(Number(w.data[8]));
-            currentModal = new bootstrap.Modal(document.getElementById('modalEditWithdraw'));
+            document.getElementById('ewAmountThai').value = thaiBaht(Number(String(w.data[8] || '').replace(/,/g, '')));
+            currentModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditWithdraw'));
             currentModal.show();
         }
 
