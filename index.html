@@ -1676,8 +1676,7 @@
             </div>
             <!-- จบแท็บที่ 1: สรุปภาพรวม -->
 
-            <!-- แท็บที่ 2: คำนวณงบประมาณ -->
-                        <!-- แท็บที่ 2: งบประมาณที่ได้รับ -->
+            <!-- แท็บที่ 2: งบประมาณที่ได้รับ -->
             <div id="pane-dash-calc" class="dashboard-tab-pane" style="display: none;">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
                     <div>
@@ -1686,7 +1685,104 @@
                     </div>
                 </div>
 
-                <!-- ยอดจัดสรรงบประมาณจริง (คำนวณจากจำนวนนักเรียนจริง - แสดงใน Dashboard ข้อ 2) -->
+                <!-- 1. ยอดเงินคงเหลือของปีงบประมาณก่อน (ยอดยกมา) -->
+                <div class="card card-custom p-3 p-md-4 mb-4 border-top border-4 border-warning shadow-sm" style="border-radius: 14px;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+                        <div>
+                            <h5 class="text-dark fw-bold m-0"><i class="fas fa-history text-warning me-2"></i>ยอดเงินคงเหลือของปีงบประมาณก่อน (ยอดยกมา)</h5>
+                            <small class="text-muted">แสดงยอดคงเหลือยกมาจากปีงบประมาณก่อนหน้าเป็นตัวเลขจาง (สามารถกรอกแก้ไขใหม่ได้ตามต้องการ)</small>
+                        </div>
+                        <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6">
+                            รวมยอดยกมา: <span id="carryTotalDisplay" class="fw-bold text-primary">0</span> บาท
+                        </span>
+                    </div>
+                    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
+                        <div class="col">
+                            <label class="form-label small fw-bold text-primary mb-1 text-nowrap d-block text-truncate" title="1. เงินรายหัว (บาท)">1. รายหัว</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm fw-bold text-end border-primary-subtle" id="carryHeadInput" placeholder="0" oninput="calculateBudget()" onchange="saveBudgetToServer()">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-bold text-info mb-1 text-nowrap d-block text-truncate" title="2. ค่าอุปกรณ์การเรียน (บาท)">2. ค่าอุปกรณ์</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm fw-bold text-end border-info-subtle" id="carryEqInput" placeholder="0" oninput="calculateBudget()" onchange="saveBudgetToServer()">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-bold text-warning-emphasis mb-1 text-nowrap d-block text-truncate" title="3. ค่าเครื่องแบบนักเรียน (บาท)">3. ค่าเครื่องแบบ</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm fw-bold text-end border-warning-subtle" id="carryUniInput" placeholder="0" oninput="calculateBudget()" onchange="saveBudgetToServer()">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-bold text-success mb-1 text-nowrap d-block text-truncate" title="4. กิจกรรมพัฒนาผู้เรียน (บาท)">4. กิจกรรมพัฒฯ</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm fw-bold text-end border-success-subtle" id="carryActInput" placeholder="0" oninput="calculateBudget()" onchange="saveBudgetToServer()">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-bold mb-1 text-nowrap d-block text-truncate" style="color: #b45309;" title="5. ค่าหนังสือเรียน (บาท)">5. ค่าหนังสือเรียน</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm fw-bold text-end border-warning" id="carryBookInput" placeholder="0" oninput="calculateBudget()" onchange="saveBudgetToServer()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. งบประมาณตามคู่มือเงินอุดหนุน (อยู่ใต้ช่องยอดเงินคงเหลือ สำหรับอ้างอิง ไม่นำมาคำนวณ) -->
+                <div class="card card-custom p-3 p-md-4 mb-4 border-top border-4 border-secondary shadow-sm" style="border-radius: 14px;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom gap-2">
+                        <div>
+                            <h6 class="text-dark fw-bold m-0"><i class="fas fa-book-open text-secondary me-2"></i>งบประมาณตามคู่มือเงินอุดหนุน</h6>
+                            <small class="text-muted">ตารางอ้างอิงอัตราเงินอุดหนุน (บาท/คน) แยกตามภาคเรียนและทั้งปีงบประมาณ (ไม่ถูกนำมาคำนวณ)</small>
+                        </div>
+                        <span class="badge bg-secondary-subtle text-secondary border px-2 py-1 small">สำหรับอ้างอิง</span>
+                    </div>
+                    <div class="table-responsive rounded-3 border">
+                        <table class="table table-bordered table-sm align-middle text-center mb-0 bg-white" style="font-size: 0.88rem;">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" class="bg-light text-dark fw-bold align-middle" style="width: 24%;">รายการ</th>
+                                    <th colspan="2" class="text-white fw-bold py-2" style="width: 38%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);">
+                                        <i class="fas fa-calendar-day me-1 text-warning"></i> ภาคเรียน (บาท/คน)
+                                    </th>
+                                    <th colspan="2" class="text-white fw-bold py-2 border-start border-2 border-white" style="width: 38%; background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                                        <i class="fas fa-calendar-alt me-1 text-warning"></i> ทั้งปีงบประมาณ (บาท/คน)
+                                    </th>
+                                </tr>
+                                <tr class="small fw-semibold">
+                                    <th class="py-1 text-primary" style="background: #eef4ff; width: 19%;">อนุบาล</th>
+                                    <th class="py-1 text-primary" style="background: #eef4ff; width: 19%;">ประถม</th>
+                                    <th class="py-1 text-success border-start border-2 border-secondary-subtle" style="background: #ecfdf5; width: 19%;">อนุบาล</th>
+                                    <th class="py-1 text-success" style="background: #ecfdf5; width: 19%;">ประถม</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-start ps-3 fw-semibold">1. รายหัว</td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRateKgHead" value="1020" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRatePrHead" value="1140" onchange="saveBudgetToServer()"></td>
+                                    <td class="border-start border-2 border-secondary-subtle"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearKgHead" value="2040" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearPrHead" value="2280" onchange="saveBudgetToServer()"></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 fw-semibold">2. อุปกรณ์</td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRateKgEq" value="145" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRatePrEq" value="220" onchange="saveBudgetToServer()"></td>
+                                    <td class="border-start border-2 border-secondary-subtle"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearKgEq" value="290" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearPrEq" value="440" onchange="saveBudgetToServer()"></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 fw-semibold">3. เครื่องแบบ <small class="text-muted">(ปีละครั้ง)</small></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRateKgUni" value="325" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRatePrUni" value="400" onchange="saveBudgetToServer()"></td>
+                                    <td class="border-start border-2 border-secondary-subtle"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearKgUni" value="325" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearPrUni" value="400" onchange="saveBudgetToServer()"></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 fw-semibold">4. กิจกรรมพัฒฯ</td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRateKgAct" value="285" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2" id="refRatePrAct" value="315" onchange="saveBudgetToServer()"></td>
+                                    <td class="border-start border-2 border-secondary-subtle"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearKgAct" value="570" onchange="saveBudgetToServer()"></td>
+                                    <td><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="refRateYearPrAct" value="630" onchange="saveBudgetToServer()"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ยอดจัดสรรงบประมาณจริง (คำนวณจากยอดรวม 70% และ 30% ที่กรอกเอง - แสดงใน Dashboard ข้อ 2) -->
                 <div class="mb-4">
                     <div class="d-flex align-items-center mb-3">
                         <span class="badge bg-danger me-2 px-2 py-1"><i class="fas fa-calendar-alt"></i></span>
@@ -1704,9 +1800,6 @@
                                     <small class="text-muted">งวดที่ 1 (ภาคเรียนที่ 2) | กรอกยอดจริงที่ได้รับตามเอกสารจัดสรร</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="btn btn-sm btn-outline-primary border py-1 px-3 fw-bold"
-                                        onclick="autoCalculateRatesForQuarter(1)"
-                                        title="คำนวณตามเกณฑ์อัตโนมัติ"><i class="fas fa-magic me-1"></i> คำนวณตามเกณฑ์</button>
                                     <span class="badge bg-primary px-3 py-2 fs-6">งวด 1</span>
                                 </div>
                             </div>
@@ -1743,81 +1836,62 @@
                             <div class="table-responsive rounded-3 border mb-3">
                                 <table class="table table-bordered table-sm align-middle text-center mb-0 bg-white" style="font-size: 0.88rem;">
                                     <thead class="align-middle text-center">
-                                        <!-- หัวตารางส่วนที่ 1: รับเงินงบประมาณ 70% ชัดเจน ตัดคำอธิบายออก -->
                                         <tr>
-                                            <th colspan="6" class="py-2 px-3 text-start bg-primary text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
+                                            <th colspan="4" class="py-2 px-3 text-start bg-primary text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
                                                 <i class="fas fa-percentage me-2 text-warning"></i>รับเงินงบประมาณ 70%
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th rowspan="2" class="bg-light text-dark fw-bold border-bottom" style="width: 20%; vertical-align: middle;">รายการ</th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm" style="width: 30%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล
+                                            <th class="bg-light text-dark fw-bold border-bottom" style="width: 25%; vertical-align: middle;">รายการ</th>
+                                            <th class="text-white fw-bold py-2 shadow-sm" style="width: 25%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล (ยอดรวม 70%)
                                             </th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 30%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา
+                                            <th class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 25%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา (ยอดรวม 70%)
                                             </th>
-                                            <th rowspan="2" class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 20%; background: #1e293b; font-size: 0.95rem;">
+                                            <th class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 25%; background: #1e293b; font-size: 0.95rem;">
                                                 รวมทั้งสิ้น (บาท)
                                             </th>
-                                        </tr>
-                                        <tr class="small fw-semibold">
-                                            <th class="py-1 text-primary border-primary-subtle" style="background: #eef4ff; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-primary fw-bold border-primary-subtle" style="background: #eef4ff; width: 17%;">ยอดรวม 70%</th>
-                                            <th class="py-1 text-success border-success-subtle border-start border-2 border-secondary-subtle" style="background: #ecfdf5; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-success fw-bold border-success-subtle" style="background: #ecfdf5; width: 17%;">ยอดรวม 70%</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">1. รายหัว</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgHeadRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgHeadTot70_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prHeadRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prHeadTot70_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot70_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgHeadAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prHeadAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot70_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">2. อุปกรณ์</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgEqRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgEqTot70_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prEqRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prEqTot70_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot70_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgEqAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prEqAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot70_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">3. เครื่องแบบ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="kgUniRate70_1" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgUniTot70_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="prUniRate70_1" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prUniTot70_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot70_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgUniAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prUniAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot70_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">4. กิจกรรมพัฒฯ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgActRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgActTot70_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prActRate70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prActTot70_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totActTot70_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgActAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prActAmt70_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totActTot70_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">5. หนังสือเรียน</td>
-                                            <td class="text-center text-muted small" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-primary" id="kgBookAmt70_1" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-success" id="prBookAmt70_1" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot70_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgBookAmt70_1" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prBookAmt70_1" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot70_1">0</span></td>
                                         </tr>
                                     </tbody>
                                     <tfoot class="fw-bold" style="background: #f0f7ff; border-top: 2px solid #bfdbfe;">
                                         <tr>
                                             <td class="text-start ps-3 text-primary">รวมรับงบประมาณ 70%</td>
-                                            <td class="text-center text-muted small">-</td>
-                                            <td class="text-end pe-2 text-primary fs-6"><span id="kgSubTot70_1">0</span></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle">-</td>
-                                            <td class="text-end pe-2 text-success fs-6"><span id="prSubTot70_1">0</span></td>
-                                            <td class="text-end pe-2 text-primary fs-6 bg-primary-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot70_1">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6"><span id="kgSubTot70_1">0</span></td>
+                                            <td class="text-end pe-3 text-success fs-6 border-start border-2 border-secondary-subtle"><span id="prSubTot70_1">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6 bg-primary-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot70_1">0</span></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -1827,81 +1901,62 @@
                             <div class="table-responsive rounded-3 border mb-3">
                                 <table class="table table-bordered table-sm align-middle text-center mb-0 bg-white" style="font-size: 0.88rem;">
                                     <thead class="align-middle text-center">
-                                        <!-- หัวตารางส่วนที่ 2: รับเงินงบประมาณ 30% ชัดเจน ตัดคำอธิบายออก -->
                                         <tr>
-                                            <th colspan="6" class="py-2 px-3 text-start bg-info text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
+                                            <th colspan="4" class="py-2 px-3 text-start bg-info text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
                                                 <i class="fas fa-percentage me-2 text-warning"></i>รับเงินงบประมาณ 30%
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th rowspan="2" class="bg-light text-dark fw-bold border-bottom" style="width: 20%; vertical-align: middle;">รายการ</th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm" style="width: 30%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล
+                                            <th class="bg-light text-dark fw-bold border-bottom" style="width: 25%; vertical-align: middle;">รายการ</th>
+                                            <th class="text-white fw-bold py-2 shadow-sm" style="width: 25%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล (ยอดรวม 30%)
                                             </th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 30%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา
+                                            <th class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 25%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา (ยอดรวม 30%)
                                             </th>
-                                            <th rowspan="2" class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 20%; background: #1e293b; font-size: 0.95rem;">
+                                            <th class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 25%; background: #1e293b; font-size: 0.95rem;">
                                                 รวมทั้งสิ้น (บาท)
                                             </th>
-                                        </tr>
-                                        <tr class="small fw-semibold">
-                                            <th class="py-1 text-primary border-primary-subtle" style="background: #eef4ff; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-primary fw-bold border-primary-subtle" style="background: #eef4ff; width: 17%;">ยอดรวม 30%</th>
-                                            <th class="py-1 text-success border-success-subtle border-start border-2 border-secondary-subtle" style="background: #ecfdf5; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-success fw-bold border-success-subtle" style="background: #ecfdf5; width: 17%;">ยอดรวม 30%</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">1. รายหัว</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgHeadRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgHeadTot30_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prHeadRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prHeadTot30_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot30_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgHeadAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prHeadAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot30_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">2. อุปกรณ์</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgEqRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgEqTot30_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prEqRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prEqTot30_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot30_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgEqAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prEqAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot30_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">3. เครื่องแบบ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="kgUniRate30_1" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgUniTot30_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="prUniRate30_1" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prUniTot30_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot30_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgUniAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prUniAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot30_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">4. กิจกรรมพัฒฯ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgActRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgActTot30_1">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prActRate30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prActTot30_1">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totActTot30_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgActAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prActAmt30_1" placeholder="0" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totActTot30_1">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">5. หนังสือเรียน</td>
-                                            <td class="text-center text-muted small" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-primary" id="kgBookAmt30_1" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-success" id="prBookAmt30_1" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot30_1">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgBookAmt30_1" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prBookAmt30_1" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(1)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot30_1">0</span></td>
                                         </tr>
                                     </tbody>
                                     <tfoot class="fw-bold" style="background: #f0f9ff; border-top: 2px solid #bae6fd;">
                                         <tr>
                                             <td class="text-start ps-3 text-info-emphasis">รวมรับงบประมาณ 30%</td>
-                                            <td class="text-center text-muted small">-</td>
-                                            <td class="text-end pe-2 text-primary fs-6"><span id="kgSubTot30_1">0</span></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle">-</td>
-                                            <td class="text-end pe-2 text-success fs-6"><span id="prSubTot30_1">0</span></td>
-                                            <td class="text-end pe-2 text-info-emphasis fs-6 bg-info-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot30_1">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6"><span id="kgSubTot30_1">0</span></td>
+                                            <td class="text-end pe-3 text-success fs-6 border-start border-2 border-secondary-subtle"><span id="prSubTot30_1">0</span></td>
+                                            <td class="text-end pe-3 text-info-emphasis fs-6 bg-info-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot30_1">0</span></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -1989,9 +2044,6 @@
                                     <small class="text-muted">งวดที่ 2 (ภาคเรียนที่ 1) | กรอกยอดจริงที่ได้รับตามเอกสารจัดสรร</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="btn btn-sm btn-outline-success border py-1 px-3 fw-bold"
-                                        onclick="autoCalculateRatesForQuarter(2)"
-                                        title="คำนวณตามเกณฑ์อัตโนมัติ"><i class="fas fa-magic me-1"></i> คำนวณตามเกณฑ์</button>
                                     <span class="badge bg-success px-3 py-2 fs-6">งวด 2</span>
                                 </div>
                             </div>
@@ -2028,81 +2080,62 @@
                             <div class="table-responsive rounded-3 border mb-3">
                                 <table class="table table-bordered table-sm align-middle text-center mb-0 bg-white" style="font-size: 0.88rem;">
                                     <thead class="align-middle text-center">
-                                        <!-- หัวตารางส่วนที่ 1: รับเงินงบประมาณ 70% ชัดเจน ตัดคำอธิบายออก -->
                                         <tr>
-                                            <th colspan="6" class="py-2 px-3 text-start bg-primary text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
+                                            <th colspan="4" class="py-2 px-3 text-start bg-primary text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
                                                 <i class="fas fa-percentage me-2 text-warning"></i>รับเงินงบประมาณ 70%
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th rowspan="2" class="bg-light text-dark fw-bold border-bottom" style="width: 20%; vertical-align: middle;">รายการ</th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm" style="width: 30%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล
+                                            <th class="bg-light text-dark fw-bold border-bottom" style="width: 25%; vertical-align: middle;">รายการ</th>
+                                            <th class="text-white fw-bold py-2 shadow-sm" style="width: 25%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล (ยอดรวม 70%)
                                             </th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 30%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา
+                                            <th class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 25%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา (ยอดรวม 70%)
                                             </th>
-                                            <th rowspan="2" class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 20%; background: #1e293b; font-size: 0.95rem;">
+                                            <th class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 25%; background: #1e293b; font-size: 0.95rem;">
                                                 รวมทั้งสิ้น (บาท)
                                             </th>
-                                        </tr>
-                                        <tr class="small fw-semibold">
-                                            <th class="py-1 text-primary border-primary-subtle" style="background: #eef4ff; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-primary fw-bold border-primary-subtle" style="background: #eef4ff; width: 17%;">ยอดรวม 70%</th>
-                                            <th class="py-1 text-success border-success-subtle border-start border-2 border-secondary-subtle" style="background: #ecfdf5; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-success fw-bold border-success-subtle" style="background: #ecfdf5; width: 17%;">ยอดรวม 70%</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">1. รายหัว</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgHeadRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgHeadTot70_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prHeadRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prHeadTot70_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot70_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgHeadAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prHeadAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot70_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">2. อุปกรณ์</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgEqRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgEqTot70_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prEqRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prEqTot70_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot70_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgEqAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prEqAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot70_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">3. เครื่องแบบ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="kgUniRate70_2" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgUniTot70_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="prUniRate70_2" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prUniTot70_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot70_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgUniAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prUniAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot70_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">4. กิจกรรมพัฒฯ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgActRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgActTot70_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prActRate70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prActTot70_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totActTot70_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgActAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prActAmt70_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totActTot70_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">5. หนังสือเรียน</td>
-                                            <td class="text-center text-muted small" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-primary" id="kgBookAmt70_2" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-success" id="prBookAmt70_2" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot70_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgBookAmt70_2" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prBookAmt70_2" placeholder="0" title="ยอดหนังสือเรียน 70%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-primary bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot70_2">0</span></td>
                                         </tr>
                                     </tbody>
                                     <tfoot class="fw-bold" style="background: #f0f7ff; border-top: 2px solid #bfdbfe;">
                                         <tr>
                                             <td class="text-start ps-3 text-primary">รวมรับงบประมาณ 70%</td>
-                                            <td class="text-center text-muted small">-</td>
-                                            <td class="text-end pe-2 text-primary fs-6"><span id="kgSubTot70_2">0</span></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle">-</td>
-                                            <td class="text-end pe-2 text-success fs-6"><span id="prSubTot70_2">0</span></td>
-                                            <td class="text-end pe-2 text-primary fs-6 bg-primary-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot70_2">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6"><span id="kgSubTot70_2">0</span></td>
+                                            <td class="text-end pe-3 text-success fs-6 border-start border-2 border-secondary-subtle"><span id="prSubTot70_2">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6 bg-primary-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot70_2">0</span></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -2112,81 +2145,62 @@
                             <div class="table-responsive rounded-3 border mb-3">
                                 <table class="table table-bordered table-sm align-middle text-center mb-0 bg-white" style="font-size: 0.88rem;">
                                     <thead class="align-middle text-center">
-                                        <!-- หัวตารางส่วนที่ 2: รับเงินงบประมาณ 30% ชัดเจน ตัดคำอธิบายออก -->
                                         <tr>
-                                            <th colspan="6" class="py-2 px-3 text-start bg-info text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
+                                            <th colspan="4" class="py-2 px-3 text-start bg-info text-white fw-bold fs-6" style="letter-spacing: 0.5px;">
                                                 <i class="fas fa-percentage me-2 text-warning"></i>รับเงินงบประมาณ 30%
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th rowspan="2" class="bg-light text-dark fw-bold border-bottom" style="width: 20%; vertical-align: middle;">รายการ</th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm" style="width: 30%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล
+                                            <th class="bg-light text-dark fw-bold border-bottom" style="width: 25%; vertical-align: middle;">รายการ</th>
+                                            <th class="text-white fw-bold py-2 shadow-sm" style="width: 25%; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-child me-1 text-warning"></i> ระดับชั้นอนุบาล (ยอดรวม 30%)
                                             </th>
-                                            <th colspan="2" class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 30%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
-                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา
+                                            <th class="text-white fw-bold py-2 shadow-sm border-start border-2 border-white" style="width: 25%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-size: 0.95rem;">
+                                                <i class="fas fa-user-graduate me-1 text-warning"></i> ระดับชั้นประถมศึกษา (ยอดรวม 30%)
                                             </th>
-                                            <th rowspan="2" class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 20%; background: #1e293b; font-size: 0.95rem;">
+                                            <th class="text-white fw-bold border-start border-2 border-white align-middle" style="width: 25%; background: #1e293b; font-size: 0.95rem;">
                                                 รวมทั้งสิ้น (บาท)
                                             </th>
-                                        </tr>
-                                        <tr class="small fw-semibold">
-                                            <th class="py-1 text-primary border-primary-subtle" style="background: #eef4ff; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-primary fw-bold border-primary-subtle" style="background: #eef4ff; width: 17%;">ยอดรวม 30%</th>
-                                            <th class="py-1 text-success border-success-subtle border-start border-2 border-secondary-subtle" style="background: #ecfdf5; width: 13%;">อัตรา (บาท/คน)</th>
-                                            <th class="py-1 text-success fw-bold border-success-subtle" style="background: #ecfdf5; width: 17%;">ยอดรวม 30%</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">1. รายหัว</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgHeadRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgHeadTot30_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prHeadRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prHeadTot30_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot30_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgHeadAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prHeadAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totHeadTot30_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">2. อุปกรณ์</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgEqRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgEqTot30_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prEqRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prEqTot30_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot30_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgEqAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prEqAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totEqTot30_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">3. เครื่องแบบ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="kgUniRate30_2" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgUniTot30_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning" id="prUniRate30_2" placeholder="กรอกเอง" title="กรอกอัตราต่อคน" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prUniTot30_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot30_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgUniAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prUniAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totUniTot30_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">4. กิจกรรมพัฒฯ</td>
-                                            <td style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="kgActRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-primary" style="background: #f8fbff;"><span id="kgActTot30_2">0</span></td>
-                                            <td class="border-start border-2 border-secondary-subtle" style="background: #fdfefe;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1" id="prActRate30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-success" style="background: #f8fdfa;"><span id="prActTot30_2">0</span></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totActTot30_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-primary" id="kgActAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 fw-bold text-success" id="prActAmt30_2" placeholder="0" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totActTot30_2">0</span></td>
                                         </tr>
                                         <tr>
                                             <td class="text-start ps-3 fw-semibold">5. หนังสือเรียน</td>
-                                            <td class="text-center text-muted small" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-primary" id="kgBookAmt30_2" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle" style="background: #fdfefe;">-</td>
-                                            <td style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-1 border-warning fw-bold text-success" id="prBookAmt30_2" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
-                                            <td class="text-end pe-2 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot30_2">0</span></td>
+                                            <td style="background: #f8fbff;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-primary" id="kgBookAmt30_2" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="border-start border-2 border-secondary-subtle" style="background: #f8fdfa;"><input type="number" step="0.01" class="form-control form-control-sm text-end px-2 border-warning fw-bold text-success" id="prBookAmt30_2" placeholder="0" title="ยอดหนังสือเรียน 30%" oninput="calcAllocBreakdown(2)" onchange="saveBudgetToServer()"></td>
+                                            <td class="text-end pe-3 fw-bold text-info-emphasis bg-light border-start border-2 border-secondary-subtle"><span id="totBookTot30_2">0</span></td>
                                         </tr>
                                     </tbody>
                                     <tfoot class="fw-bold" style="background: #f0f9ff; border-top: 2px solid #bae6fd;">
                                         <tr>
                                             <td class="text-start ps-3 text-info-emphasis">รวมรับงบประมาณ 30%</td>
-                                            <td class="text-center text-muted small">-</td>
-                                            <td class="text-end pe-2 text-primary fs-6"><span id="kgSubTot30_2">0</span></td>
-                                            <td class="text-center text-muted small border-start border-2 border-secondary-subtle">-</td>
-                                            <td class="text-end pe-2 text-success fs-6"><span id="prSubTot30_2">0</span></td>
-                                            <td class="text-end pe-2 text-info-emphasis fs-6 bg-info-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot30_2">0</span></td>
+                                            <td class="text-end pe-3 text-primary fs-6"><span id="kgSubTot30_2">0</span></td>
+                                            <td class="text-end pe-3 text-success fs-6 border-start border-2 border-secondary-subtle"><span id="prSubTot30_2">0</span></td>
+                                            <td class="text-end pe-3 text-info-emphasis fs-6 bg-info-subtle border-start border-2 border-secondary-subtle"><span id="allSubTot30_2">0</span></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -6157,74 +6171,88 @@ function updateSoundUI() {
             if (document.getElementById('prStudents2')) document.getElementById('prStudents2').value = pr2Val;
 
             let ad = s.allocDetails || {};
-            const setRateInput = (id, val) => {
+            const setInputVal = (id, val) => {
                 const el = document.getElementById(id);
                 if (el) el.value = (val !== undefined && val !== null && val !== '') ? val : '';
             };
 
-            // โหลดอัตรา 70% และ 30% หรือแปลงจากยอดเดิม
-            if (ad.kgHeadRate70_1 !== undefined || ad.kgHeadRate70_2 !== undefined) {
-                // ข้อมูลโครงสร้างใหม่ (มีอัตราและค่ายอดจริงครบถ้วน)
-                ['kgHeadRate70_1', 'kgHeadRate30_1', 'kgEqRate70_1', 'kgEqRate30_1', 'kgUniRate70_1', 'kgUniRate30_1', 'kgActRate70_1', 'kgActRate30_1', 'kgBookAmt70_1', 'kgBookAmt30_1',
-                 'prHeadRate70_1', 'prHeadRate30_1', 'prEqRate70_1', 'prEqRate30_1', 'prUniRate70_1', 'prUniRate30_1', 'prActRate70_1', 'prActRate30_1', 'prBookAmt70_1', 'prBookAmt30_1',
-                 'kgHeadRate70_2', 'kgHeadRate30_2', 'kgEqRate70_2', 'kgEqRate30_2', 'kgUniRate70_2', 'kgUniRate30_2', 'kgActRate70_2', 'kgActRate30_2', 'kgBookAmt70_2', 'kgBookAmt30_2',
-                 'prHeadRate70_2', 'prHeadRate30_2', 'prEqRate70_2', 'prEqRate30_2', 'prUniRate70_2', 'prUniRate30_2', 'prActRate70_2', 'prActRate30_2', 'prBookAmt70_2', 'prBookAmt30_2'
-                ].forEach(k => setRateInput(k, ad[k]));
-            } else {
-                // ข้อมูลเดิม (แปลงยอดรวมเป็น 70% / 30% โดยประมาณเพื่อแสดงผล)
-                const populateLegacy = (q, kgCount, prCount) => {
-                    const h_k = ad['h' + q + '_kg'] || 0;
-                    const e_k = ad['e' + q + '_kg'] || 0;
-                    const u_k = ad['u' + q + '_kg'] || 0;
-                    const a_k = ad['a' + q + '_kg'] || 0;
-                    const b_k = ad['b' + q + '_kg'] || 0;
+            // โหลดยอดยกมาที่กรอกเอง (ถ้าว่างให้ใช้ยอดยกมาอัตโนมัติจาก placeholder)
+            setInputVal('carryHeadInput', ad.carryHead);
+            setInputVal('carryEqInput', ad.carryEq);
+            setInputVal('carryUniInput', ad.carryUni);
+            setInputVal('carryActInput', ad.carryAct);
+            setInputVal('carryBookInput', ad.carryBook);
 
-                    const h_p = ad['h' + q + '_pr'] || 0;
-                    const e_p = ad['e' + q + '_pr'] || 0;
-                    const u_p = ad['u' + q + '_pr'] || 0;
-                    const a_p = ad['a' + q + '_pr'] || 0;
-                    const b_p = ad['b' + q + '_pr'] || 0;
+            // โหลดตารางงบประมาณตามคู่มือเงินอุดหนุน (บาท/คน) ไม่ถูกนำมาคำนวณ
+            const defaultRefRates = {
+                refRateKgHead: 1020, refRatePrHead: 1140,
+                refRateKgEq: 145, refRatePrEq: 220,
+                refRateKgUni: 325, refRatePrUni: 400,
+                refRateKgAct: 285, refRatePrAct: 315,
+                refRateYearKgHead: 2040, refRateYearPrHead: 2280,
+                refRateYearKgEq: 290, refRateYearPrEq: 440,
+                refRateYearKgUni: 325, refRateYearPrUni: 400,
+                refRateYearKgAct: 570, refRateYearPrAct: 630
+            };
+            Object.keys(defaultRefRates).forEach(k => {
+                setInputVal(k, (ad[k] !== undefined && ad[k] !== null && ad[k] !== '') ? ad[k] : defaultRefRates[k]);
+            });
 
-                    if (kgCount > 0) {
-                        setRateInput('kgHeadRate70_' + q, Math.round((h_k / kgCount) * 0.7 * 100) / 100 || 714);
-                        setRateInput('kgHeadRate30_' + q, Math.round((h_k / kgCount) * 0.3 * 100) / 100 || 306);
-                        setRateInput('kgEqRate70_' + q, Math.round((e_k / kgCount) * 0.7 * 100) / 100 || 101.50);
-                        setRateInput('kgEqRate30_' + q, Math.round((e_k / kgCount) * 0.3 * 100) / 100 || 43.50);
-                        setRateInput('kgUniRate70_' + q, Math.round((u_k / kgCount) * 100) / 100 || 0);
-                        setRateInput('kgUniRate30_' + q, 0);
-                        setRateInput('kgActRate70_' + q, Math.round((a_k / kgCount) * 0.7 * 100) / 100 || 199.50);
-                        setRateInput('kgActRate30_' + q, Math.round((a_k / kgCount) * 0.3 * 100) / 100 || 85.50);
+            // โหลดยอดรวม 70% และ 30% (รองรับข้อมูลเดิมที่เก็บแบบอัตราต่อคนหรือยอดรวมเดิม)
+            const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+            const loadQuarterAmts = (q, kgCount, prCount) => {
+                const mapItems = [
+                    { key: 'Head', legacy: 'h' },
+                    { key: 'Eq', legacy: 'e' },
+                    { key: 'Uni', legacy: 'u' },
+                    { key: 'Act', legacy: 'a' }
+                ];
+                mapItems.forEach(m => {
+                    ['kg', 'pr'].forEach(lvl => {
+                        const count = lvl === 'kg' ? kgCount : prCount;
+                        const k70 = `${lvl}${m.key}Amt70_${q}`;
+                        const k30 = `${lvl}${m.key}Amt30_${q}`;
+                        const oldR70 = `${lvl}${m.key}Rate70_${q}`;
+                        const oldR30 = `${lvl}${m.key}Rate30_${q}`;
+                        const legacyTot = ad[`${m.legacy}${q}_${lvl}`];
+
+                        if (ad[k70] !== undefined || ad[k30] !== undefined) {
+                            setInputVal(k70, ad[k70] || 0);
+                            setInputVal(k30, ad[k30] || 0);
+                        } else if (ad[oldR70] !== undefined || ad[oldR30] !== undefined) {
+                            const v70 = round2((parseFloat(ad[oldR70]) || 0) * count);
+                            const v30 = round2((parseFloat(ad[oldR30]) || 0) * count);
+                            if (v70 === 0 && v30 === 0 && legacyTot) {
+                                setInputVal(k70, round2(legacyTot));
+                                setInputVal(k30, 0);
+                            } else {
+                                setInputVal(k70, v70);
+                                setInputVal(k30, v30);
+                            }
+                        } else {
+                            setInputVal(k70, legacyTot ? round2(legacyTot) : 0);
+                            setInputVal(k30, 0);
+                        }
+                    });
+                });
+
+                // หนังสือเรียน
+                ['kg', 'pr'].forEach(lvl => {
+                    const k70 = `${lvl}BookAmt70_${q}`;
+                    const k30 = `${lvl}BookAmt30_${q}`;
+                    const legacyTot = ad[`b${q}_${lvl}`];
+                    if (ad[k70] !== undefined || ad[k30] !== undefined) {
+                        setInputVal(k70, ad[k70] || 0);
+                        setInputVal(k30, ad[k30] || 0);
                     } else {
-                        setRateInput('kgHeadRate70_' + q, 714); setRateInput('kgHeadRate30_' + q, 306);
-                        setRateInput('kgEqRate70_' + q, 101.50); setRateInput('kgEqRate30_' + q, 43.50);
-                        setRateInput('kgUniRate70_' + q, q === 2 ? 325 : 0); setRateInput('kgUniRate30_' + q, 0);
-                        setRateInput('kgActRate70_' + q, 199.50); setRateInput('kgActRate30_' + q, 85.50);
+                        setInputVal(k70, legacyTot ? round2(legacyTot) : 0);
+                        setInputVal(k30, 0);
                     }
-                    setRateInput('kgBookAmt70_' + q, Math.round(b_k * 0.7 * 100) / 100);
-                    setRateInput('kgBookAmt30_' + q, Math.round(b_k * 0.3 * 100) / 100);
+                });
+            };
 
-                    if (prCount > 0) {
-                        setRateInput('prHeadRate70_' + q, Math.round((h_p / prCount) * 0.7 * 100) / 100 || 798);
-                        setRateInput('prHeadRate30_' + q, Math.round((h_p / prCount) * 0.3 * 100) / 100 || 342);
-                        setRateInput('prEqRate70_' + q, Math.round((e_p / prCount) * 0.7 * 100) / 100 || 154);
-                        setRateInput('prEqRate30_' + q, Math.round((e_p / prCount) * 0.3 * 100) / 100 || 66);
-                        setRateInput('prUniRate70_' + q, Math.round((u_p / prCount) * 100) / 100 || 0);
-                        setRateInput('prUniRate30_' + q, 0);
-                        setRateInput('prActRate70_' + q, Math.round((a_p / prCount) * 0.7 * 100) / 100 || 220.50);
-                        setRateInput('prActRate30_' + q, Math.round((a_p / prCount) * 0.3 * 100) / 100 || 94.50);
-                    } else {
-                        setRateInput('prHeadRate70_' + q, 798); setRateInput('prHeadRate30_' + q, 342);
-                        setRateInput('prEqRate70_' + q, 154); setRateInput('prEqRate30_' + q, 66);
-                        setRateInput('prUniRate70_' + q, q === 2 ? 400 : 0); setRateInput('prUniRate30_' + q, 0);
-                        setRateInput('prActRate70_' + q, 220.50); setRateInput('prActRate30_' + q, 94.50);
-                    }
-                    setRateInput('prBookAmt70_' + q, Math.round(b_p * 0.7 * 100) / 100);
-                    setRateInput('prBookAmt30_' + q, Math.round(b_p * 0.3 * 100) / 100);
-                };
-
-                populateLegacy(1, kg1Val, pr1Val);
-                populateLegacy(2, kg2Val, pr2Val);
-            }
+            loadQuarterAmts(1, kg1Val, pr1Val);
+            loadQuarterAmts(2, kg2Val, pr2Val);
 
             calcAllocBreakdown(1);
             calcAllocBreakdown(2);
@@ -6310,18 +6338,26 @@ function updateSoundUI() {
             processArray('purchasing', 3);
 
             // คำนวณยอดยกมาสะสมจากปีก่อนหน้า
-            carryOvers = { head: 0, eq: 0, uni: 0, act: 0, incSpec: 0, incUnspec: 0, lunch: 0, interest: 0 };
+            carryOvers = { head: 0, book: 0, eq: 0, uni: 0, act: 0, incSpec: 0, incUnspec: 0, lunch: 0, interest: 0 };
 
-            let pastHeadBudget = 0, pastEqBudget = 0, pastUniBudget = 0, pastActBudget = 0;
+            let pastHeadBudget = 0, pastBookBudget = 0, pastEqBudget = 0, pastUniBudget = 0, pastActBudget = 0;
             if (appData.settingsData) {
                 appData.settingsData.forEach(set => {
                     let sFY = parseInt(set.fy);
+                    let pad = set.allocDetails || {};
+                    // สำหรับค่าหนังสือเรียน: รวมงบจัดสรรจริงของปีก่อนหน้าทั้งหมดตั้งแต่ปี 2569 เป็นต้นมา
+                    if (sFY >= 2569 && sFY < currentFY) {
+                        let b1 = (Number(pad.b1_kg || 0) + Number(pad.b1_pr || 0))
+                              || (Number(pad.kgBookAmt70_1 || 0) + Number(pad.kgBookAmt30_1 || 0) + Number(pad.prBookAmt70_1 || 0) + Number(pad.prBookAmt30_1 || 0));
+                        let b2 = (Number(pad.b2_kg || 0) + Number(pad.b2_pr || 0))
+                              || (Number(pad.kgBookAmt70_2 || 0) + Number(pad.kgBookAmt30_2 || 0) + Number(pad.prBookAmt70_2 || 0) + Number(pad.prBookAmt30_2 || 0));
+                        pastBookBudget += b1 + b2;
+                    }
                     if (sFY >= 2570 && sFY < currentFY) {
                         let k1 = Number(set.kg1 !== undefined ? set.kg1 : (set.kg || 0));
                         let p1 = Number(set.pr1 !== undefined ? set.pr1 : (set.pr || 0));
                         let k2 = Number(set.kg2 !== undefined ? set.kg2 : (set.kg || 0));
                         let p2 = Number(set.pr2 !== undefined ? set.pr2 : (set.pr || 0));
-                        let pad = set.allocDetails || {};
 
                         let h1 = pad.h1_kg !== undefined ? (Number(pad.h1_kg) + Number(pad.h1_pr || 0)) : (k1 * 1020 + p1 * 1140);
                         let h2 = pad.h2_kg !== undefined ? (Number(pad.h2_kg) + Number(pad.h2_pr || 0)) : (k2 * 1020 + p2 * 1140);
@@ -6345,7 +6381,7 @@ function updateSoundUI() {
             let pastHeadExp = 0, pastBookExp = 0, pastEqExp = 0, pastUniExp = 0, pastActExp = 0;
             pastData.expenses.forEach(e => {
                 let rFY = getRecordFY(e.data, 4);
-                if (rFY >= 2570 && rFY < currentFY) {
+                if (rFY >= 2569 && rFY < currentFY) {
                     let pName = (e.data[1] || '').trim();
                     let src = (e.data[5] || '').trim();
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
@@ -6373,26 +6409,41 @@ function updateSoundUI() {
                     }
 
                     if (src.includes('หนังสือ') || pName.includes('หนังสือ')) pastBookExp += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') pastEqExp += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') pastUniExp += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) pastActExp += netAmt;
-                    else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) pastHeadExp += netAmt;
-                    else pastHeadExp += netAmt;
+                    else if (rFY >= 2570) {
+                        if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') pastEqExp += netAmt;
+                        else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') pastUniExp += netAmt;
+                        else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) pastActExp += netAmt;
+                        else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) pastHeadExp += netAmt;
+                        else pastHeadExp += netAmt;
+                    }
                 }
             });
 
             if (currentFY >= 2570) {
                 // ฐานยอดยกมาจากยอดคงเหลือสุทธิสิ้นปี 2569
-                carryOvers.head = 32951.44 + pastHeadBudget - pastHeadExp;
-                carryOvers.eq = 440 + pastEqBudget - pastEqExp;
-                carryOvers.uni = 800 + pastUniBudget - pastUniExp;
-                carryOvers.act = 48889.75 + pastActBudget - pastActExp;
+                carryOvers.head = Math.round((32951.44 + pastHeadBudget - pastHeadExp) * 100) / 100;
+                carryOvers.book = Math.round((pastBookBudget - pastBookExp) * 100) / 100;
+                carryOvers.eq = Math.round((440 + pastEqBudget - pastEqExp) * 100) / 100;
+                carryOvers.uni = Math.round((800 + pastUniBudget - pastUniExp) * 100) / 100;
+                carryOvers.act = Math.round((48889.75 + pastActBudget - pastActExp) * 100) / 100;
             } else {
                 carryOvers.head = 0;
+                carryOvers.book = 0;
                 carryOvers.eq = 0;
                 carryOvers.uni = 0;
                 carryOvers.act = 0;
             }
+
+            // แสดงยอดคงเหลือจากปีก่อนเป็นตัวเลขจาง (placeholder) ในช่องกรอกยอดยกมา
+            const setCarryPlaceholder = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.placeholder = (val && Math.abs(val) > 0.001) ? String(Math.round(val * 100) / 100) : '0';
+            };
+            setCarryPlaceholder('carryHeadInput', carryOvers.head);
+            setCarryPlaceholder('carryEqInput', carryOvers.eq);
+            setCarryPlaceholder('carryUniInput', carryOvers.uni);
+            setCarryPlaceholder('carryActInput', carryOvers.act);
+            setCarryPlaceholder('carryBookInput', carryOvers.book);
 
             pastData.income.forEach(e => {
                 let type = e.data[1], amt = Number(e.data[3].toString().replace(/,/g, '')) || 0, cat = e.data[5] || 'ระบุวัตถุประสงค์';
@@ -6420,25 +6471,15 @@ function updateSoundUI() {
 
         function calcAllocBreakdown(quarterNum) {
             const q = quarterNum === 2 ? 2 : 1;
-            const kgStudents = parseFloat(document.getElementById('kgStudents' + q)?.value) || 0;
-            const prStudents = parseFloat(document.getElementById('prStudents' + q)?.value) || 0;
+            const items = ['Head', 'Eq', 'Uni', 'Act', 'Book'];
 
-            const calcLevel = (prefix, students) => {
-                const items = ['Head', 'Eq', 'Uni', 'Act'];
+            const calcLevel = (prefix) => {
                 let sub70 = 0, sub30 = 0;
 
                 items.forEach(item => {
-                    const r70 = parseFloat(document.getElementById(prefix + item + 'Rate70_' + q)?.value) || 0;
-                    const r30 = parseFloat(document.getElementById(prefix + item + 'Rate30_' + q)?.value) || 0;
-                    const tot70 = r70 * students;
-                    const tot30 = r30 * students;
+                    const tot70 = parseFloat(document.getElementById(prefix + item + 'Amt70_' + q)?.value) || 0;
+                    const tot30 = parseFloat(document.getElementById(prefix + item + 'Amt30_' + q)?.value) || 0;
                     const tot100 = tot70 + tot30;
-
-                    const el70 = document.getElementById(prefix + item + 'Tot70_' + q);
-                    if (el70) el70.innerText = formatMoney(tot70);
-
-                    const el30 = document.getElementById(prefix + item + 'Tot30_' + q);
-                    if (el30) el30.innerText = formatMoney(tot30);
 
                     const el100 = document.getElementById(prefix + item + 'Tot100_' + q);
                     if (el100) el100.innerText = formatMoney(tot100);
@@ -6450,19 +6491,6 @@ function updateSoundUI() {
                     sub30 += tot30;
                 });
 
-                // หนังสือเรียน: กรอกเองตามที่ได้รับจริง
-                const book70 = parseFloat(document.getElementById(prefix + 'BookAmt70_' + q)?.value) || 0;
-                const book30 = parseFloat(document.getElementById(prefix + 'BookAmt30_' + q)?.value) || 0;
-                const book100 = book70 + book30;
-
-                const elBook100 = document.getElementById(prefix + 'BookTot100_' + q);
-                if (elBook100) elBook100.innerText = formatMoney(book100);
-
-                const hiddenBook = document.getElementById(prefix + 'Book' + q);
-                if (hiddenBook) hiddenBook.value = book100;
-
-                sub70 += book70;
-                sub30 += book30;
                 const sub100 = sub70 + sub30;
 
                 const elSub70 = document.getElementById(prefix + 'SubTot70_' + q);
@@ -6477,39 +6505,24 @@ function updateSoundUI() {
                 return { sub70, sub30, sub100 };
             };
 
-            const kgTotals = calcLevel('kg', kgStudents);
-            const prTotals = calcLevel('pr', prStudents);
+            const kgTotals = calcLevel('kg');
+            const prTotals = calcLevel('pr');
 
             // อัปเดตยอดรวมทั้งโรงเรียนของแต่ละรายการ (อนุบาล + ประถม)
-            const items = ['Head', 'Eq', 'Uni', 'Act'];
             items.forEach(item => {
-                const kg70 = parseFloat(document.getElementById('kg' + item + 'Rate70_' + q)?.value || 0) * kgStudents;
-                const pr70 = parseFloat(document.getElementById('pr' + item + 'Rate70_' + q)?.value || 0) * prStudents;
+                const kg70 = parseFloat(document.getElementById('kg' + item + 'Amt70_' + q)?.value) || 0;
+                const pr70 = parseFloat(document.getElementById('pr' + item + 'Amt70_' + q)?.value) || 0;
                 const elTot70 = document.getElementById('tot' + item + 'Tot70_' + q);
                 if (elTot70) elTot70.innerText = formatMoney(kg70 + pr70);
 
-                const kg30 = parseFloat(document.getElementById('kg' + item + 'Rate30_' + q)?.value || 0) * kgStudents;
-                const pr30 = parseFloat(document.getElementById('pr' + item + 'Rate30_' + q)?.value || 0) * prStudents;
+                const kg30 = parseFloat(document.getElementById('kg' + item + 'Amt30_' + q)?.value) || 0;
+                const pr30 = parseFloat(document.getElementById('pr' + item + 'Amt30_' + q)?.value) || 0;
                 const elTot30 = document.getElementById('tot' + item + 'Tot30_' + q);
                 if (elTot30) elTot30.innerText = formatMoney(kg30 + pr30);
 
                 const elTot100 = document.getElementById('tot' + item + 'Tot100_' + q);
                 if (elTot100) elTot100.innerText = formatMoney(kg70 + pr70 + kg30 + pr30);
             });
-
-            // หนังสือเรียน รวมทั้งโรงเรียน
-            const kgBook70 = parseFloat(document.getElementById('kgBookAmt70_' + q)?.value) || 0;
-            const prBook70 = parseFloat(document.getElementById('prBookAmt70_' + q)?.value) || 0;
-            const elBookTot70 = document.getElementById('totBookTot70_' + q);
-            if (elBookTot70) elBookTot70.innerText = formatMoney(kgBook70 + prBook70);
-
-            const kgBook30 = parseFloat(document.getElementById('kgBookAmt30_' + q)?.value) || 0;
-            const prBook30 = parseFloat(document.getElementById('prBookAmt30_' + q)?.value) || 0;
-            const elBookTot30 = document.getElementById('totBookTot30_' + q);
-            if (elBookTot30) elBookTot30.innerText = formatMoney(kgBook30 + prBook30);
-
-            const elBookTot100 = document.getElementById('totBookTot100_' + q);
-            if (elBookTot100) elBookTot100.innerText = formatMoney(kgBook70 + prBook70 + kgBook30 + prBook30);
 
             // ผลรวมท้ายตารางแต่ละส่วน
             const elAllSubTot70 = document.getElementById('allSubTot70_' + q);
@@ -6562,47 +6575,6 @@ function updateSoundUI() {
             saveBudgetToServer();
         }
 
-        function autoCalculateRatesForQuarter(quarterNum) {
-            const q = quarterNum === 2 ? 2 : 1;
-            const setVal = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.value = val;
-            };
-
-            // อัตรามาตรฐาน อนุบาล: รายหัว 1,020 (70%=714, 30%=306), อุปกรณ์ 145 (70%=101.50, 30%=43.50), เครื่องแบบ 325 (งวด 2=325), กิจกรรมพัฒฯ 285 (70%=199.50, 30%=85.50)
-            setVal('kgHeadRate70_' + q, 714);
-            setVal('kgHeadRate30_' + q, 306);
-            setVal('kgEqRate70_' + q, 101.50);
-            setVal('kgEqRate30_' + q, 43.50);
-            if (q === 2) {
-                setVal('kgUniRate70_' + q, 325);
-                setVal('kgUniRate30_' + q, 0);
-            } else {
-                setVal('kgUniRate70_' + q, 0);
-                setVal('kgUniRate30_' + q, 0);
-            }
-            setVal('kgActRate70_' + q, 199.50);
-            setVal('kgActRate30_' + q, 85.50);
-
-            // อัตรามาตรฐาน ประถม: รายหัว 1,140 (70%=798, 30%=342), อุปกรณ์ 220 (70%=154, 30%=66), เครื่องแบบ 400 (งวด 2=400), กิจกรรมพัฒฯ 315 (70%=220.50, 30%=94.50)
-            setVal('prHeadRate70_' + q, 798);
-            setVal('prHeadRate30_' + q, 342);
-            setVal('prEqRate70_' + q, 154);
-            setVal('prEqRate30_' + q, 66);
-            if (q === 2) {
-                setVal('prUniRate70_' + q, 400);
-                setVal('prUniRate30_' + q, 0);
-            } else {
-                setVal('prUniRate70_' + q, 0);
-                setVal('prUniRate30_' + q, 0);
-            }
-            setVal('prActRate70_' + q, 220.50);
-            setVal('prActRate30_' + q, 94.50);
-
-            calcAllocBreakdown(q);
-            saveBudgetToServer();
-        }
-
         function saveBudgetToServer() {
             calculateBudget();
             let estKg = document.getElementById('estKgStudents')?.value || 0;
@@ -6613,7 +6585,37 @@ function updateSoundUI() {
             let kg2 = document.getElementById('kgStudents2')?.value || 0;
             let pr2 = document.getElementById('prStudents2')?.value || 0;
 
+            const getRawCarry = (id) => {
+                const el = document.getElementById(id);
+                return (el && el.value !== '' && el.value !== null) ? parseFloat(el.value) : '';
+            };
+
             let allocDetails = {
+                // ยอดยกมาจากปีงบประมาณก่อนที่กรอกเอง (ว่าง = ใช้ยอดอัตโนมัติ)
+                carryHead: getRawCarry('carryHeadInput'),
+                carryEq: getRawCarry('carryEqInput'),
+                carryUni: getRawCarry('carryUniInput'),
+                carryAct: getRawCarry('carryActInput'),
+                carryBook: getRawCarry('carryBookInput'),
+
+                // ตารางงบประมาณตามคู่มือเงินอุดหนุน (บาท/คน) ไม่ถูกนำมาคำนวณ
+                refRateKgHead: parseFloat(document.getElementById('refRateKgHead')?.value) || 0,
+                refRatePrHead: parseFloat(document.getElementById('refRatePrHead')?.value) || 0,
+                refRateKgEq: parseFloat(document.getElementById('refRateKgEq')?.value) || 0,
+                refRatePrEq: parseFloat(document.getElementById('refRatePrEq')?.value) || 0,
+                refRateKgUni: parseFloat(document.getElementById('refRateKgUni')?.value) || 0,
+                refRatePrUni: parseFloat(document.getElementById('refRatePrUni')?.value) || 0,
+                refRateKgAct: parseFloat(document.getElementById('refRateKgAct')?.value) || 0,
+                refRatePrAct: parseFloat(document.getElementById('refRatePrAct')?.value) || 0,
+                refRateYearKgHead: parseFloat(document.getElementById('refRateYearKgHead')?.value) || 0,
+                refRateYearPrHead: parseFloat(document.getElementById('refRateYearPrHead')?.value) || 0,
+                refRateYearKgEq: parseFloat(document.getElementById('refRateYearKgEq')?.value) || 0,
+                refRateYearPrEq: parseFloat(document.getElementById('refRateYearPrEq')?.value) || 0,
+                refRateYearKgUni: parseFloat(document.getElementById('refRateYearKgUni')?.value) || 0,
+                refRateYearPrUni: parseFloat(document.getElementById('refRateYearPrUni')?.value) || 0,
+                refRateYearKgAct: parseFloat(document.getElementById('refRateYearKgAct')?.value) || 0,
+                refRateYearPrAct: parseFloat(document.getElementById('refRateYearPrAct')?.value) || 0,
+
                 // ยอดรวม 100% (เพื่อความเข้ากันได้กับระบบเดิมและรายงาน)
                 h1_kg: parseFloat(document.getElementById('kgHead1')?.value) || 0,
                 e1_kg: parseFloat(document.getElementById('kgEq1')?.value) || 0,
@@ -6637,48 +6639,48 @@ function updateSoundUI() {
                 a2_pr: parseFloat(document.getElementById('prAct2')?.value) || 0,
                 b2_pr: parseFloat(document.getElementById('prBook2')?.value) || 0,
 
-                // อัตรา 70% และ 30% และค่ายอดจริง
-                kgHeadRate70_1: parseFloat(document.getElementById('kgHeadRate70_1')?.value) || 0,
-                kgHeadRate30_1: parseFloat(document.getElementById('kgHeadRate30_1')?.value) || 0,
-                kgEqRate70_1: parseFloat(document.getElementById('kgEqRate70_1')?.value) || 0,
-                kgEqRate30_1: parseFloat(document.getElementById('kgEqRate30_1')?.value) || 0,
-                kgUniRate70_1: parseFloat(document.getElementById('kgUniRate70_1')?.value) || 0,
-                kgUniRate30_1: parseFloat(document.getElementById('kgUniRate30_1')?.value) || 0,
-                kgActRate70_1: parseFloat(document.getElementById('kgActRate70_1')?.value) || 0,
-                kgActRate30_1: parseFloat(document.getElementById('kgActRate30_1')?.value) || 0,
+                // ยอดรวม 70% และ 30% ที่กรอกเองโดยตรง
+                kgHeadAmt70_1: parseFloat(document.getElementById('kgHeadAmt70_1')?.value) || 0,
+                kgHeadAmt30_1: parseFloat(document.getElementById('kgHeadAmt30_1')?.value) || 0,
+                kgEqAmt70_1: parseFloat(document.getElementById('kgEqAmt70_1')?.value) || 0,
+                kgEqAmt30_1: parseFloat(document.getElementById('kgEqAmt30_1')?.value) || 0,
+                kgUniAmt70_1: parseFloat(document.getElementById('kgUniAmt70_1')?.value) || 0,
+                kgUniAmt30_1: parseFloat(document.getElementById('kgUniAmt30_1')?.value) || 0,
+                kgActAmt70_1: parseFloat(document.getElementById('kgActAmt70_1')?.value) || 0,
+                kgActAmt30_1: parseFloat(document.getElementById('kgActAmt30_1')?.value) || 0,
                 kgBookAmt70_1: parseFloat(document.getElementById('kgBookAmt70_1')?.value) || 0,
                 kgBookAmt30_1: parseFloat(document.getElementById('kgBookAmt30_1')?.value) || 0,
 
-                prHeadRate70_1: parseFloat(document.getElementById('prHeadRate70_1')?.value) || 0,
-                prHeadRate30_1: parseFloat(document.getElementById('prHeadRate30_1')?.value) || 0,
-                prEqRate70_1: parseFloat(document.getElementById('prEqRate70_1')?.value) || 0,
-                prEqRate30_1: parseFloat(document.getElementById('prEqRate30_1')?.value) || 0,
-                prUniRate70_1: parseFloat(document.getElementById('prUniRate70_1')?.value) || 0,
-                prUniRate30_1: parseFloat(document.getElementById('prUniRate30_1')?.value) || 0,
-                prActRate70_1: parseFloat(document.getElementById('prActRate70_1')?.value) || 0,
-                prActRate30_1: parseFloat(document.getElementById('prActRate30_1')?.value) || 0,
+                prHeadAmt70_1: parseFloat(document.getElementById('prHeadAmt70_1')?.value) || 0,
+                prHeadAmt30_1: parseFloat(document.getElementById('prHeadAmt30_1')?.value) || 0,
+                prEqAmt70_1: parseFloat(document.getElementById('prEqAmt70_1')?.value) || 0,
+                prEqAmt30_1: parseFloat(document.getElementById('prEqAmt30_1')?.value) || 0,
+                prUniAmt70_1: parseFloat(document.getElementById('prUniAmt70_1')?.value) || 0,
+                prUniAmt30_1: parseFloat(document.getElementById('prUniAmt30_1')?.value) || 0,
+                prActAmt70_1: parseFloat(document.getElementById('prActAmt70_1')?.value) || 0,
+                prActAmt30_1: parseFloat(document.getElementById('prActAmt30_1')?.value) || 0,
                 prBookAmt70_1: parseFloat(document.getElementById('prBookAmt70_1')?.value) || 0,
                 prBookAmt30_1: parseFloat(document.getElementById('prBookAmt30_1')?.value) || 0,
 
-                kgHeadRate70_2: parseFloat(document.getElementById('kgHeadRate70_2')?.value) || 0,
-                kgHeadRate30_2: parseFloat(document.getElementById('kgHeadRate30_2')?.value) || 0,
-                kgEqRate70_2: parseFloat(document.getElementById('kgEqRate70_2')?.value) || 0,
-                kgEqRate30_2: parseFloat(document.getElementById('kgEqRate30_2')?.value) || 0,
-                kgUniRate70_2: parseFloat(document.getElementById('kgUniRate70_2')?.value) || 0,
-                kgUniRate30_2: parseFloat(document.getElementById('kgUniRate30_2')?.value) || 0,
-                kgActRate70_2: parseFloat(document.getElementById('kgActRate70_2')?.value) || 0,
-                kgActRate30_2: parseFloat(document.getElementById('kgActRate30_2')?.value) || 0,
+                kgHeadAmt70_2: parseFloat(document.getElementById('kgHeadAmt70_2')?.value) || 0,
+                kgHeadAmt30_2: parseFloat(document.getElementById('kgHeadAmt30_2')?.value) || 0,
+                kgEqAmt70_2: parseFloat(document.getElementById('kgEqAmt70_2')?.value) || 0,
+                kgEqAmt30_2: parseFloat(document.getElementById('kgEqAmt30_2')?.value) || 0,
+                kgUniAmt70_2: parseFloat(document.getElementById('kgUniAmt70_2')?.value) || 0,
+                kgUniAmt30_2: parseFloat(document.getElementById('kgUniAmt30_2')?.value) || 0,
+                kgActAmt70_2: parseFloat(document.getElementById('kgActAmt70_2')?.value) || 0,
+                kgActAmt30_2: parseFloat(document.getElementById('kgActAmt30_2')?.value) || 0,
                 kgBookAmt70_2: parseFloat(document.getElementById('kgBookAmt70_2')?.value) || 0,
                 kgBookAmt30_2: parseFloat(document.getElementById('kgBookAmt30_2')?.value) || 0,
 
-                prHeadRate70_2: parseFloat(document.getElementById('prHeadRate70_2')?.value) || 0,
-                prHeadRate30_2: parseFloat(document.getElementById('prHeadRate30_2')?.value) || 0,
-                prEqRate70_2: parseFloat(document.getElementById('prEqRate70_2')?.value) || 0,
-                prEqRate30_2: parseFloat(document.getElementById('prEqRate30_2')?.value) || 0,
-                prUniRate70_2: parseFloat(document.getElementById('prUniRate70_2')?.value) || 0,
-                prUniRate30_2: parseFloat(document.getElementById('prUniRate30_2')?.value) || 0,
-                prActRate70_2: parseFloat(document.getElementById('prActRate70_2')?.value) || 0,
-                prActRate30_2: parseFloat(document.getElementById('prActRate30_2')?.value) || 0,
+                prHeadAmt70_2: parseFloat(document.getElementById('prHeadAmt70_2')?.value) || 0,
+                prHeadAmt30_2: parseFloat(document.getElementById('prHeadAmt30_2')?.value) || 0,
+                prEqAmt70_2: parseFloat(document.getElementById('prEqAmt70_2')?.value) || 0,
+                prEqAmt30_2: parseFloat(document.getElementById('prEqAmt30_2')?.value) || 0,
+                prUniAmt70_2: parseFloat(document.getElementById('prUniAmt70_2')?.value) || 0,
+                prUniAmt30_2: parseFloat(document.getElementById('prUniAmt30_2')?.value) || 0,
+                prActAmt70_2: parseFloat(document.getElementById('prActAmt70_2')?.value) || 0,
+                prActAmt30_2: parseFloat(document.getElementById('prActAmt30_2')?.value) || 0,
                 prBookAmt70_2: parseFloat(document.getElementById('prBookAmt70_2')?.value) || 0,
                 prBookAmt30_2: parseFloat(document.getElementById('prBookAmt30_2')?.value) || 0
             };
@@ -6944,12 +6946,31 @@ function updateSoundUI() {
             const curUni = q1_uni + q2_uni;
             const curAct = q1_act + q2_act;
 
+            // ยอดคงเหลือยกมาจากปีงบประมาณก่อน (ใช้ค่าที่กรอกเองถ้ามี หรือค่าคำนวณจากปีก่อน)
+            const getEffectiveCarry = (inputId, autoVal) => {
+                const el = document.getElementById(inputId);
+                if (el && el.value !== '' && el.value !== null && !isNaN(parseFloat(el.value))) {
+                    return parseFloat(el.value);
+                }
+                return autoVal || 0;
+            };
+            const effCarryHead = getEffectiveCarry('carryHeadInput', carryOvers.head);
+            const effCarryBook = getEffectiveCarry('carryBookInput', carryOvers.book);
+            const effCarryEq = getEffectiveCarry('carryEqInput', carryOvers.eq);
+            const effCarryUni = getEffectiveCarry('carryUniInput', carryOvers.uni);
+            const effCarryAct = getEffectiveCarry('carryActInput', carryOvers.act);
+
+            const carryTotalEl = document.getElementById('carryTotalDisplay');
+            if (carryTotalEl) {
+                carryTotalEl.innerText = formatMoney(effCarryHead + effCarryEq + effCarryUni + effCarryAct + effCarryBook);
+            }
+
             // ยอดคงเหลือสุทธิแต่ละรายการ (ยอดยกมา + งบจัดสรรจริงปีนี้ - รายจ่ายจริงปีนี้)
-            let remainHead = carryOvers.head + curHead - spentHead;
-            let remainBook = (carryOvers.book || 0) + curBook - spentBook;
-            let remainEq = carryOvers.eq + curEq - spentEq;
-            let remainUni = carryOvers.uni + curUni - spentUni;
-            let remainAct = carryOvers.act + curAct - spentAct;
+            let remainHead = effCarryHead + curHead - spentHead;
+            let remainBook = effCarryBook + curBook - spentBook;
+            let remainEq = effCarryEq + curEq - spentEq;
+            let remainUni = effCarryUni + curUni - spentUni;
+            let remainAct = effCarryAct + curAct - spentAct;
             const remainLunch = carryOvers.lunch + lunCurrentRec - lunCurrentExp;
             const remainIncome = carryOvers.incSpec + carryOvers.incUnspec + incCurrentRec - incCurrentExp;
             const remainInterest = carryOvers.interest + intCurrentRec - intCurrentExp;
