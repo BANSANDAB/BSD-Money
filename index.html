@@ -6401,6 +6401,8 @@ function updateSoundUI() {
                     if (!expByYear[rFY]) expByYear[rFY] = { head: 0, book: 0, eq: 0, uni: 0, act: 0 };
                     let pName = (e.data[1] || '').trim();
                     let src = (e.data[5] || '').trim();
+                    // แยกบัญชี "ค่าเครื่องแบบนักเรียน (เพิ่มเติม)" ออก ไม่นำมาคำนวณใน Dashboard
+                    if ((pName.includes('เครื่องแบบ') && pName.includes('เพิ่มเติม')) || (src.includes('เครื่องแบบ') && src.includes('เพิ่มเติม'))) return;
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
                     let rawDet = e.data[2] || '';
 
@@ -6973,6 +6975,8 @@ function updateSoundUI() {
                 filteredData.expenses.forEach(e => {
                     let pName = (e.data[1] || '').trim();
                     let src = (e.data[5] || '').trim();
+                    // แยกบัญชี "ค่าเครื่องแบบนักเรียน (เพิ่มเติม)" ออก ไม่นำมาคำนวณใน Dashboard
+                    if ((pName.includes('เครื่องแบบ') && pName.includes('เพิ่มเติม')) || (src.includes('เครื่องแบบ') && src.includes('เพิ่มเติม'))) return;
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
                     let rawDet = e.data[2] || '';
 
@@ -8238,6 +8242,8 @@ function updateSoundUI() {
                     let amt = Number(e.data[3].toString().replace(/,/g, '')) || 0;
                     let rawDet = e.data[2] || '';
                     let src = (e.data[5] || '').trim();
+                    // แยกบัญชี "ค่าเครื่องแบบนักเรียน (เพิ่มเติม)" ออก ไม่นำมาแสดงใน Dashboard
+                    if ((pName.includes('เครื่องแบบ') && pName.includes('เพิ่มเติม')) || (src.includes('เครื่องแบบ') && src.includes('เพิ่มเติม'))) return;
                     let dept = projectDeptMap[pName] || '';
                     let q = getRecordQuarter(e.data, 4);
 
