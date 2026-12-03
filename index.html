@@ -6406,32 +6406,30 @@ function updateSoundUI() {
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
                     let rawDet = e.data[2] || '';
 
-                    let netAmt = 0;
+                    const routePastExp = (itemText, itemAmt) => {
+                        if (src.includes('หนังสือ') || pName.includes('หนังสือ') || itemText.includes('ส่งเงินคืนค่าหนังสือ')) expByYear[rFY].book += itemAmt;
+                        else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || itemText.includes('ส่งเงินคืนค่าอุปกรณ์')) expByYear[rFY].eq += itemAmt;
+                        else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || itemText.includes('ส่งเงินคืนค่าเครื่องแบบ')) expByYear[rFY].uni += itemAmt;
+                        else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || itemText.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += itemAmt;
+                        else expByYear[rFY].head += itemAmt;
+                    };
+
                     try {
                         let acts = JSON.parse(rawDet);
                         if (Array.isArray(acts) && acts.length > 0) {
                             acts.forEach(a => {
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                if (isBankRefundItem(a.name)) {
-                                    netAmt -= aAmt;
-                                } else {
-                                    netAmt += aAmt;
-                                }
+                                let eff = isBankRefundItem(a.name) ? -aAmt : aAmt;
+                                routePastExp(a.name || '', eff);
                             });
                         } else {
-                            if (isBankRefundItem(rawDet)) netAmt = -amt;
-                            else netAmt = amt;
+                            let eff = isBankRefundItem(rawDet) ? -amt : amt;
+                            routePastExp(rawDet, eff);
                         }
                     } catch (err) {
-                        if (isBankRefundItem(rawDet)) netAmt = -amt;
-                        else netAmt = amt;
+                        let eff = isBankRefundItem(rawDet) ? -amt : amt;
+                        routePastExp(rawDet, eff);
                     }
-
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('ส่งเงินคืนค่าหนังสือ')) expByYear[rFY].book += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('ส่งเงินคืนค่าอุปกรณ์')) expByYear[rFY].eq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('ส่งเงินคืนค่าเครื่องแบบ')) expByYear[rFY].uni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
-                    else expByYear[rFY].head += netAmt;
                 }
             });
 
@@ -6980,33 +6978,31 @@ function updateSoundUI() {
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
                     let rawDet = e.data[2] || '';
 
-                    let netAmt = 0;
+                    const routeCurExp = (itemText, itemAmt) => {
+                        if (src.includes('หนังสือ') || pName.includes('หนังสือ') || itemText.includes('ส่งเงินคืนค่าหนังสือ')) spentBook += itemAmt;
+                        else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || itemText.includes('ส่งเงินคืนค่าอุปกรณ์')) spentEq += itemAmt;
+                        else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || itemText.includes('ส่งเงินคืนค่าเครื่องแบบ')) spentUni += itemAmt;
+                        else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || itemText.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) spentAct += itemAmt;
+                        else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) spentHead += itemAmt;
+                        else spentHead += itemAmt;
+                    };
+
                     try {
                         let acts = JSON.parse(rawDet);
                         if (Array.isArray(acts) && acts.length > 0) {
                             acts.forEach(a => {
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                if (isBankRefundItem(a.name)) {
-                                    netAmt -= aAmt;
-                                } else {
-                                    netAmt += aAmt;
-                                }
+                                let eff = isBankRefundItem(a.name) ? -aAmt : aAmt;
+                                routeCurExp(a.name || '', eff);
                             });
                         } else {
-                            if (isBankRefundItem(rawDet)) netAmt = -amt;
-                            else netAmt = amt;
+                            let eff = isBankRefundItem(rawDet) ? -amt : amt;
+                            routeCurExp(rawDet, eff);
                         }
                     } catch (err) {
-                        if (isBankRefundItem(rawDet)) netAmt = -amt;
-                        else netAmt = amt;
+                        let eff = isBankRefundItem(rawDet) ? -amt : amt;
+                        routeCurExp(rawDet, eff);
                     }
-
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('ส่งเงินคืนค่าหนังสือ')) spentBook += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('ส่งเงินคืนค่าอุปกรณ์')) spentEq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('ส่งเงินคืนค่าเครื่องแบบ')) spentUni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) spentAct += netAmt;
-                    else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) spentHead += netAmt;
-                    else spentHead += netAmt;
                 });
             }
 
@@ -8268,9 +8264,9 @@ function updateSoundUI() {
                         else netAmt = amt;
                     }
 
-                    if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') {
+                    if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('ส่งเงินคืนค่าอุปกรณ์')) {
                         eq[q] += netAmt;
-                    } else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') {
+                    } else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('ส่งเงินคืนค่าเครื่องแบบ')) {
                         uni[q] += netAmt;
                     } else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || dept === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) {
                         act[q] += netAmt;
@@ -8915,12 +8911,12 @@ function updateSoundUI() {
                             if (isEq && (pName === 'ค่าอุปกรณ์การเรียน' || src === 'ค่าอุปกรณ์การเรียน')) {
                                 let rawDet = e.data[2] || '';
                                 let amt = Math.abs(Number(e.data[3]?.toString().replace(/,/g, '')) || 0);
-                                let isRef = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                                let isRef = isBankRefundItem(rawDet);
                                 totalSpent += isRef ? -amt : amt;
                             } else if (isBook && (pName === 'ค่าหนังสือเรียน' || src === 'ค่าหนังสือเรียน' || pName.includes('หนังสือเรียน'))) {
                                 let rawDet = e.data[2] || '';
                                 let amt = Math.abs(Number(e.data[3]?.toString().replace(/,/g, '')) || 0);
-                                let isRef = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                                let isRef = isBankRefundItem(rawDet);
                                 totalSpent += isRef ? -amt : amt;
                             } else if (!isEq && !isBook) {
                                 let isMatch = false;
@@ -8932,7 +8928,7 @@ function updateSoundUI() {
                                 if (isMatch) {
                                     let rawDet = e.data[2] || '';
                                     let amt = Math.abs(Number(e.data[3]?.toString().replace(/,/g, '')) || 0);
-                                    let isRef = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                                    let isRef = isBankRefundItem(rawDet);
                                     totalSpent += isRef ? -amt : amt;
                                 }
                             }
@@ -9118,7 +9114,7 @@ function updateSoundUI() {
                     let acts = JSON.parse(rawDet);
                     if (Array.isArray(acts) && acts.length > 0) {
                         let actItems = acts.map(a => {
-                            let isRef = (a.name || '').includes('คืนเงิน') || (a.name || '').includes('คืน');
+                            let isRef = isBankRefundItem(a.name);
                             let aAmt = Math.abs(Number(a.amount) || 0);
                             if (isRef) {
                                 hasAnyRefund = true;
@@ -9140,7 +9136,7 @@ function updateSoundUI() {
                         let borderClass = isAllRefund ? 'border-success' : 'border-danger-subtle';
                         detHtml = `<div class="mt-1 ps-2 border-start border-3 ${borderClass} bg-light p-1 rounded-end">${actItems}</div>`;
                     } else {
-                        let isRef = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                        let isRef = isBankRefundItem(rawDet);
                         if (isRef) {
                             hasAnyRefund = true;
                             isAllRefund = true;
@@ -9154,7 +9150,7 @@ function updateSoundUI() {
                         detHtml = `<div class="small text-muted mt-1"><i class="fas fa-angle-right ${angleClass} me-1"></i>${prefix}<span class="text-secondary">${rawDet}</span></div>`;
                     }
                 } catch (err) {
-                    let isRef = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                    let isRef = isBankRefundItem(rawDet);
                     if (isRef) {
                         hasAnyRefund = true;
                         isAllRefund = true;
