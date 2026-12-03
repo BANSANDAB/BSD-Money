@@ -6425,10 +6425,10 @@ function updateSoundUI() {
                         else netAmt = amt;
                     }
 
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('หนังสือ')) expByYear[rFY].book += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('อุปกรณ์')) expByYear[rFY].eq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('เครื่องแบบ')) expByYear[rFY].uni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('กิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
+                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('ส่งเงินคืนค่าหนังสือ')) expByYear[rFY].book += netAmt;
+                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('ส่งเงินคืนค่าอุปกรณ์')) expByYear[rFY].eq += netAmt;
+                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('ส่งเงินคืนค่าเครื่องแบบ')) expByYear[rFY].uni += netAmt;
+                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
                     else expByYear[rFY].head += netAmt;
                 }
             });
@@ -6997,10 +6997,10 @@ function updateSoundUI() {
                         else netAmt = amt;
                     }
 
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('หนังสือ')) spentBook += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('อุปกรณ์')) spentEq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('เครื่องแบบ')) spentUni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('กิจกรรมพัฒนาผู้เรียน')) spentAct += netAmt;
+                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('ส่งเงินคืนค่าหนังสือ')) spentBook += netAmt;
+                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('ส่งเงินคืนค่าอุปกรณ์')) spentEq += netAmt;
+                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('ส่งเงินคืนค่าเครื่องแบบ')) spentUni += netAmt;
+                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('ส่งเงินคืนค่ากิจกรรมพัฒนาผู้เรียน')) spentAct += netAmt;
                     else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) spentHead += netAmt;
                     else spentHead += netAmt;
                 });
