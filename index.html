@@ -1692,9 +1692,14 @@
                             <h5 class="text-dark fw-bold m-0"><i class="fas fa-history text-warning me-2"></i>ยอดเงินคงเหลือของปีงบประมาณก่อน (ยอดยกมา)</h5>
                             <small class="text-muted">แสดงยอดคงเหลือยกมาจากปีงบประมาณก่อนหน้าเป็นตัวเลขจาง (สามารถกรอกแก้ไขใหม่ได้ตามต้องการ)</small>
                         </div>
-                        <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6">
-                            รวมยอดยกมา: <span id="carryTotalDisplay" class="fw-bold text-primary">0</span> บาท
-                        </span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6">
+                                รวมยอดยกมา: <span id="carryTotalDisplay" class="fw-bold text-primary">0</span> บาท
+                            </span>
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm" id="btnConfirmCarry" onclick="toggleCarryLock()">
+                                <i class="fas fa-check-circle me-1"></i> ยืนยัน
+                            </button>
+                        </div>
                     </div>
                     <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
                         <div class="col">
@@ -1801,6 +1806,9 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge bg-primary px-3 py-2 fs-6">งวด 1</span>
+                                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm" id="btnConfirmAlloc1" onclick="toggleAllocLock(1)">
+                                        <i class="fas fa-check-circle me-1"></i> ยืนยัน
+                                    </button>
                                 </div>
                             </div>
 
@@ -2051,6 +2059,9 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge bg-success px-3 py-2 fs-6">งวด 2</span>
+                                    <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm" id="btnConfirmAlloc2" onclick="toggleAllocLock(2)">
+                                        <i class="fas fa-check-circle me-1"></i> ยืนยัน
+                                    </button>
                                 </div>
                             </div>
 
@@ -6308,6 +6319,12 @@ function updateSoundUI() {
             loadQuarterAmts(1, kg1Val, pr1Val);
             loadQuarterAmts(2, kg2Val, pr2Val);
 
+            // ซิงก์สถานะล็อค (ยืนยัน/แก้ไข) จากฐานข้อมูลหรือ localStorage
+            if (ad.lockCarry !== undefined) setDashBudgetLocked('carry', !!ad.lockCarry);
+            if (ad.lockAlloc1 !== undefined) setDashBudgetLocked('alloc1', !!ad.lockAlloc1);
+            if (ad.lockAlloc2 !== undefined) setDashBudgetLocked('alloc2', !!ad.lockAlloc2);
+            if (typeof updateDashBudgetLockUI === 'function') updateDashBudgetLockUI();
+
             calcAllocBreakdown(1);
             calcAllocBreakdown(2);
 
@@ -6774,7 +6791,12 @@ function updateSoundUI() {
                 prUniAmt70_2: parseFloat(document.getElementById('prUniAmt70_2')?.value) || 0,
                 prUniAmt30_2: parseFloat(document.getElementById('prUniAmt30_2')?.value) || 0,
                 prActAmt70_2: parseFloat(document.getElementById('prActAmt70_2')?.value) || 0,
-                prActAmt30_2: parseFloat(document.getElementById('prActAmt30_2')?.value) || 0
+                prActAmt30_2: parseFloat(document.getElementById('prActAmt30_2')?.value) || 0,
+
+                // สถานะปุ่มยืนยัน/ล็อคการแก้ไข
+                lockCarry: isDashBudgetLocked('carry'),
+                lockAlloc1: isDashBudgetLocked('alloc1'),
+                lockAlloc2: isDashBudgetLocked('alloc2')
             };
 
             let found = appData.settingsData && appData.settingsData.find(x => x.fy == currentFY.toString());
@@ -6807,6 +6829,110 @@ function updateSoundUI() {
             }, res => {
                 console.log("บันทึกการตั้งค่างบประมาณสำเร็จ");
             });
+        }
+
+        const DASH_BUDGET_LOCK_KEY = 'SCHOOL_DASH_BUDGET_LOCK_V1';
+
+        function isDashBudgetLocked(key) {
+            try {
+                let fyKey = (currentFY || 2569).toString();
+                let saved = localStorage.getItem(DASH_BUDGET_LOCK_KEY);
+                let store = saved ? JSON.parse(saved) : {};
+                return !!(store[fyKey] && store[fyKey][key]);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setDashBudgetLocked(key, locked) {
+            try {
+                let fyKey = (currentFY || 2569).toString();
+                let saved = localStorage.getItem(DASH_BUDGET_LOCK_KEY);
+                let store = saved ? JSON.parse(saved) : {};
+                if (!store[fyKey]) store[fyKey] = {};
+                if (locked) {
+                    store[fyKey][key] = true;
+                } else {
+                    delete store[fyKey][key];
+                }
+                localStorage.setItem(DASH_BUDGET_LOCK_KEY, JSON.stringify(store));
+            } catch (e) {}
+        }
+
+        function applyLockStateToInputs(ids, locked) {
+            ids.forEach(id => {
+                let el = document.getElementById(id);
+                if (el) {
+                    el.disabled = locked;
+                    if (locked) {
+                        el.style.backgroundColor = '#f1f5f9';
+                        el.style.cursor = 'not-allowed';
+                    } else {
+                        el.style.backgroundColor = '';
+                        el.style.cursor = '';
+                    }
+                }
+            });
+        }
+
+        function updateDashBudgetLockUI() {
+            // 1. ยอดเงินคงเหลือของปีงบประมาณก่อน (ยอดยกมา)
+            let carryLocked = isDashBudgetLocked('carry');
+            let btnCarry = document.getElementById('btnConfirmCarry');
+            if (btnCarry) {
+                if (carryLocked) {
+                    btnCarry.className = 'btn btn-sm btn-warning text-dark rounded-pill px-3 fw-bold shadow-sm';
+                    btnCarry.innerHTML = '<i class="fas fa-edit me-1"></i> แก้ไข';
+                } else {
+                    btnCarry.className = 'btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm';
+                    btnCarry.innerHTML = '<i class="fas fa-check-circle me-1"></i> ยืนยัน';
+                }
+            }
+            applyLockStateToInputs(['carryHeadInput', 'carryEqInput', 'carryUniInput', 'carryActInput', 'carryBookInput'], carryLocked);
+
+            // 2. ยอดจัดสรรงบประมาณจริง (งวด 1 และ งวด 2)
+            [1, 2].forEach(q => {
+                let locked = isDashBudgetLocked('alloc' + q);
+                let btn = document.getElementById('btnConfirmAlloc' + q);
+                if (btn) {
+                    if (locked) {
+                        btn.className = 'btn btn-sm btn-warning text-dark rounded-pill px-3 fw-bold shadow-sm';
+                        btn.innerHTML = '<i class="fas fa-edit me-1"></i> แก้ไข';
+                    } else {
+                        btn.className = q === 1
+                            ? 'btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm'
+                            : 'btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm';
+                        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> ยืนยัน';
+                    }
+                }
+                const allocIds = [
+                    `kgStudents${q}`, `prStudents${q}`,
+                    `kgAllocStd70_${q}`, `prAllocStd70_${q}`, `kgAllocStd30_${q}`, `prAllocStd30_${q}`,
+                    `totHeadAmt70_${q}`, `totHeadAmt30_${q}`,
+                    `kgEqAmt70_${q}`, `prEqAmt70_${q}`, `kgEqAmt30_${q}`, `prEqAmt30_${q}`,
+                    `kgUniAmt70_${q}`, `prUniAmt70_${q}`, `kgUniAmt30_${q}`, `prUniAmt30_${q}`,
+                    `kgActAmt70_${q}`, `prActAmt70_${q}`, `kgActAmt30_${q}`, `prActAmt30_${q}`,
+                    `totBookAmt70_${q}`, `totBookAmt30_${q}`
+                ];
+                applyLockStateToInputs(allocIds, locked);
+            });
+        }
+
+        function toggleCarryLock() {
+            let currentlyLocked = isDashBudgetLocked('carry');
+            if (typeof playUiSound === 'function') playUiSound(currentlyLocked ? 'click' : 'success');
+            setDashBudgetLocked('carry', !currentlyLocked);
+            updateDashBudgetLockUI();
+            saveBudgetToServer();
+        }
+
+        function toggleAllocLock(q) {
+            let key = 'alloc' + (q === 2 ? 2 : 1);
+            let currentlyLocked = isDashBudgetLocked(key);
+            if (typeof playUiSound === 'function') playUiSound(currentlyLocked ? 'click' : 'success');
+            setDashBudgetLocked(key, !currentlyLocked);
+            updateDashBudgetLockUI();
+            saveBudgetToServer();
         }
 
         function formatMoney(amount, showBahtSign = false) {
