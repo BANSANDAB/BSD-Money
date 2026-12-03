@@ -6383,51 +6383,14 @@ function updateSoundUI() {
             processArray('bjbk', 3);
             processArray('purchasing', 3);
 
-            // คำนวณยอดยกมาสะสมจากปีก่อนหน้า
+            // คำนวณยอดยกมาสะสมจากปีก่อนหน้าแบบต่อเนื่องตามจริง (2569 -> currentFY - 1)
             carryOvers = { head: 0, book: 0, eq: 0, uni: 0, act: 0, incSpec: 0, incUnspec: 0, lunch: 0, interest: 0 };
 
-            let pastHeadBudget = 0, pastBookBudget = 0, pastEqBudget = 0, pastUniBudget = 0, pastActBudget = 0;
-            if (appData.settingsData) {
-                appData.settingsData.forEach(set => {
-                    let sFY = parseInt(set.fy);
-                    let pad = set.allocDetails || {};
-                    // สำหรับค่าหนังสือเรียน: รวมงบจัดสรรจริงของปีก่อนหน้าทั้งหมดตั้งแต่ปี 2569 เป็นต้นมา
-                    if (sFY >= 2569 && sFY < currentFY) {
-                        let b1 = (Number(pad.b1_kg || 0) + Number(pad.b1_pr || 0))
-                              || (Number(pad.kgBookAmt70_1 || 0) + Number(pad.kgBookAmt30_1 || 0) + Number(pad.prBookAmt70_1 || 0) + Number(pad.prBookAmt30_1 || 0));
-                        let b2 = (Number(pad.b2_kg || 0) + Number(pad.b2_pr || 0))
-                              || (Number(pad.kgBookAmt70_2 || 0) + Number(pad.kgBookAmt30_2 || 0) + Number(pad.prBookAmt70_2 || 0) + Number(pad.prBookAmt30_2 || 0));
-                        pastBookBudget += b1 + b2;
-                    }
-                    if (sFY >= 2570 && sFY < currentFY) {
-                        let k1 = Number(set.kg1 !== undefined ? set.kg1 : (set.kg || 0));
-                        let p1 = Number(set.pr1 !== undefined ? set.pr1 : (set.pr || 0));
-                        let k2 = Number(set.kg2 !== undefined ? set.kg2 : (set.kg || 0));
-                        let p2 = Number(set.pr2 !== undefined ? set.pr2 : (set.pr || 0));
-
-                        let h1 = pad.h1_kg !== undefined ? (Number(pad.h1_kg) + Number(pad.h1_pr || 0)) : (k1 * 1020 + p1 * 1140);
-                        let h2 = pad.h2_kg !== undefined ? (Number(pad.h2_kg) + Number(pad.h2_pr || 0)) : (k2 * 1020 + p2 * 1140);
-                        pastHeadBudget += h1 + h2;
-
-                        let e1 = pad.e1_kg !== undefined ? (Number(pad.e1_kg) + Number(pad.e1_pr || 0)) : (k1 * 145 + p1 * 220);
-                        let e2 = pad.e2_kg !== undefined ? (Number(pad.e2_kg) + Number(pad.e2_pr || 0)) : (k2 * 145 + p2 * 220);
-                        pastEqBudget += e1 + e2;
-
-                        let u1 = pad.u1_kg !== undefined ? (Number(pad.u1_kg) + Number(pad.u1_pr || 0)) : 0;
-                        let u2 = pad.u2_kg !== undefined ? (Number(pad.u2_kg) + Number(pad.u2_pr || 0)) : ((k2 > 0 ? k2 : k1) * 325 + (p2 > 0 ? p2 : p1) * 400);
-                        pastUniBudget += u1 + u2;
-
-                        let a1 = pad.a1_kg !== undefined ? (Number(pad.a1_kg) + Number(pad.a1_pr || 0)) : (k1 * 285 + p1 * 315);
-                        let a2 = pad.a2_kg !== undefined ? (Number(pad.a2_kg) + Number(pad.a2_pr || 0)) : (k2 * 285 + p2 * 315);
-                        pastActBudget += a1 + a2;
-                    }
-                });
-            }
-
-            let pastHeadExp = 0, pastBookExp = 0, pastEqExp = 0, pastUniExp = 0, pastActExp = 0;
+            let expByYear = {};
             pastData.expenses.forEach(e => {
                 let rFY = getRecordFY(e.data, 4);
                 if (rFY >= 2569 && rFY < currentFY) {
+                    if (!expByYear[rFY]) expByYear[rFY] = { head: 0, book: 0, eq: 0, uni: 0, act: 0 };
                     let pName = (e.data[1] || '').trim();
                     let src = (e.data[5] || '').trim();
                     let amt = Math.abs(Number(e.data[3].toString().replace(/,/g, '')) || 0);
@@ -6454,30 +6417,63 @@ function updateSoundUI() {
                         else netAmt = amt;
                     }
 
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ')) pastBookExp += netAmt;
-                    else if (rFY >= 2570) {
-                        if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') pastEqExp += netAmt;
-                        else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') pastUniExp += netAmt;
-                        else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) pastActExp += netAmt;
-                        else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) pastHeadExp += netAmt;
-                        else pastHeadExp += netAmt;
-                    }
+                    if (src.includes('หนังสือ') || pName.includes('หนังสือ')) expByYear[rFY].book += netAmt;
+                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') expByYear[rFY].eq += netAmt;
+                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') expByYear[rFY].uni += netAmt;
+                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
+                    else expByYear[rFY].head += netAmt;
                 }
             });
 
-            if (currentFY >= 2570) {
-                // ฐานยอดยกมาจากยอดคงเหลือสุทธิสิ้นปี 2569
-                carryOvers.head = Math.round((32951.44 + pastHeadBudget - pastHeadExp) * 100) / 100;
-                carryOvers.book = Math.round((pastBookBudget - pastBookExp) * 100) / 100;
-                carryOvers.eq = Math.round((440 + pastEqBudget - pastEqExp) * 100) / 100;
-                carryOvers.uni = Math.round((800 + pastUniBudget - pastUniExp) * 100) / 100;
-                carryOvers.act = Math.round((48889.75 + pastActBudget - pastActExp) * 100) / 100;
-            } else {
-                carryOvers.head = 0;
-                carryOvers.book = 0;
-                carryOvers.eq = 0;
-                carryOvers.uni = 0;
-                carryOvers.act = 0;
+            if (appData.settingsData && currentFY >= 2570) {
+                const sortedPastSettings = appData.settingsData
+                    .filter(set => parseInt(set.fy) >= 2569 && parseInt(set.fy) < currentFY)
+                    .sort((a, b) => parseInt(a.fy) - parseInt(b.fy));
+
+                let run = { head: 0, book: 0, eq: 0, uni: 0, act: 0 };
+                sortedPastSettings.forEach(set => {
+                    let sFY = parseInt(set.fy);
+                    let pad = set.allocDetails || {};
+                    let k1 = Number(set.kg1 !== undefined ? set.kg1 : (set.kg || 0));
+                    let p1 = Number(set.pr1 !== undefined ? set.pr1 : (set.pr || 0));
+                    let k2 = Number(set.kg2 !== undefined ? set.kg2 : (set.kg || 0));
+                    let p2 = Number(set.pr2 !== undefined ? set.pr2 : (set.pr || 0));
+
+                    const pickCarry = (key, curRun) => (pad[key] !== undefined && pad[key] !== null && pad[key] !== '') ? Number(pad[key]) : curRun;
+                    let cHead = pickCarry('carryHead', run.head);
+                    let cBook = pickCarry('carryBook', run.book);
+                    let cEq = pickCarry('carryEq', run.eq);
+                    let cUni = pickCarry('carryUni', run.uni);
+                    let cAct = pickCarry('carryAct', run.act);
+
+                    let h1 = pad.h1_kg !== undefined ? (Number(pad.h1_kg) + Number(pad.h1_pr || 0)) : (k1 * 1020 + p1 * 1140);
+                    let h2 = pad.h2_kg !== undefined ? (Number(pad.h2_kg) + Number(pad.h2_pr || 0)) : (k2 * 1020 + p2 * 1140);
+                    let b1 = (Number(pad.b1_kg || 0) + Number(pad.b1_pr || 0))
+                          || (Number(pad.totBookAmt70_1 || 0) + Number(pad.totBookAmt30_1 || 0))
+                          || (Number(pad.kgBookAmt70_1 || 0) + Number(pad.kgBookAmt30_1 || 0) + Number(pad.prBookAmt70_1 || 0) + Number(pad.prBookAmt30_1 || 0));
+                    let b2 = (Number(pad.b2_kg || 0) + Number(pad.b2_pr || 0))
+                          || (Number(pad.totBookAmt70_2 || 0) + Number(pad.totBookAmt30_2 || 0))
+                          || (Number(pad.kgBookAmt70_2 || 0) + Number(pad.kgBookAmt30_2 || 0) + Number(pad.prBookAmt70_2 || 0) + Number(pad.prBookAmt30_2 || 0));
+                    let e1 = pad.e1_kg !== undefined ? (Number(pad.e1_kg) + Number(pad.e1_pr || 0)) : (k1 * 145 + p1 * 220);
+                    let e2 = pad.e2_kg !== undefined ? (Number(pad.e2_kg) + Number(pad.e2_pr || 0)) : (k2 * 145 + p2 * 220);
+                    let u1 = pad.u1_kg !== undefined ? (Number(pad.u1_kg) + Number(pad.u1_pr || 0)) : 0;
+                    let u2 = pad.u2_kg !== undefined ? (Number(pad.u2_kg) + Number(pad.u2_pr || 0)) : ((k2 > 0 ? k2 : k1) * 325 + (p2 > 0 ? p2 : p1) * 400);
+                    let a1 = pad.a1_kg !== undefined ? (Number(pad.a1_kg) + Number(pad.a1_pr || 0)) : (k1 * 285 + p1 * 315);
+                    let a2 = pad.a2_kg !== undefined ? (Number(pad.a2_kg) + Number(pad.a2_pr || 0)) : (k2 * 285 + p2 * 315);
+
+                    let yrExp = expByYear[sFY] || { head: 0, book: 0, eq: 0, uni: 0, act: 0 };
+                    run.head = Math.round((cHead + h1 + h2 - yrExp.head) * 100) / 100;
+                    run.book = Math.round((cBook + b1 + b2 - yrExp.book) * 100) / 100;
+                    run.eq   = Math.round((cEq + e1 + e2 - yrExp.eq) * 100) / 100;
+                    run.uni  = Math.round((cUni + u1 + u2 - yrExp.uni) * 100) / 100;
+                    run.act  = Math.round((cAct + a1 + a2 - yrExp.act) * 100) / 100;
+                });
+
+                carryOvers.head = run.head;
+                carryOvers.book = run.book;
+                carryOvers.eq = run.eq;
+                carryOvers.uni = run.uni;
+                carryOvers.act = run.act;
             }
 
             // แสดงยอดคงเหลือจากปีก่อนเป็นตัวเลขจาง (placeholder) ในช่องกรอกยอดยกมา
@@ -7062,14 +7058,6 @@ function updateSoundUI() {
             const remainLunch = carryOvers.lunch + lunCurrentRec - lunCurrentExp;
             const remainIncome = carryOvers.incSpec + carryOvers.incUnspec + incCurrentRec - incCurrentExp;
             const remainInterest = carryOvers.interest + intCurrentRec - intCurrentExp;
-
-            // สำหรับปีงบประมาณ 2569 ปรับยอดคงเหลือให้ตรงกับยอดทางบัญชีสุทธิ
-            if (currentFY === 2569) {
-                remainHead = 32951.44;
-                remainEq = 440;
-                remainUni = 800;
-                remainAct = 48889.75;
-            }
 
             const grandTotalRemain = remainHead + remainBook + remainEq + remainUni + remainAct + remainLunch + remainIncome + remainInterest;
 
