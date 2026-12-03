@@ -6162,6 +6162,14 @@ function updateSoundUI() {
             }
         }
 
+        function isBankRefundItem(text) {
+            const s = (text || '').toString().trim();
+            if (!s) return false;
+            // "ส่งเงินคืน..." / "ส่งคืน..." คือการส่งเงินคืน สพฐ./คลัง -> ต้องหักออกจากยอดเงินคงเหลือ (นับเป็นรายจ่าย/ยอดหัก)
+            if (s.includes('ส่งเงินคืน') || s.includes('ส่งคืน')) return false;
+            return s.includes('คืนเงิน') || s.includes('คืน') || s.includes('รับคืน');
+        }
+
         function processDataAndRender() {
             // ดึงการตั้งค่าของปีปัจจุบัน (ทั้งประมาณการทั้งปี และยอดจริง 2 ภาคเรียน)
             let s = (appData.settingsData && appData.settingsData.find(x => x.fy == currentFY.toString())) || {};
@@ -6402,25 +6410,25 @@ function updateSoundUI() {
                         if (Array.isArray(acts) && acts.length > 0) {
                             acts.forEach(a => {
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                if ((a.name || '').includes('คืนเงิน') || (a.name || '').includes('คืน')) {
+                                if (isBankRefundItem(a.name)) {
                                     netAmt -= aAmt;
                                 } else {
                                     netAmt += aAmt;
                                 }
                             });
                         } else {
-                            if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                            if (isBankRefundItem(rawDet)) netAmt = -amt;
                             else netAmt = amt;
                         }
                     } catch (err) {
-                        if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                        if (isBankRefundItem(rawDet)) netAmt = -amt;
                         else netAmt = amt;
                     }
 
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ')) expByYear[rFY].book += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') expByYear[rFY].eq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') expByYear[rFY].uni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
+                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('หนังสือ')) expByYear[rFY].book += netAmt;
+                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('อุปกรณ์')) expByYear[rFY].eq += netAmt;
+                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('เครื่องแบบ')) expByYear[rFY].uni += netAmt;
+                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('กิจกรรมพัฒนาผู้เรียน')) expByYear[rFY].act += netAmt;
                     else expByYear[rFY].head += netAmt;
                 }
             });
@@ -6974,25 +6982,25 @@ function updateSoundUI() {
                         if (Array.isArray(acts) && acts.length > 0) {
                             acts.forEach(a => {
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                if ((a.name || '').includes('คืนเงิน') || (a.name || '').includes('คืน')) {
+                                if (isBankRefundItem(a.name)) {
                                     netAmt -= aAmt;
                                 } else {
                                     netAmt += aAmt;
                                 }
                             });
                         } else {
-                            if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                            if (isBankRefundItem(rawDet)) netAmt = -amt;
                             else netAmt = amt;
                         }
                     } catch (err) {
-                        if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                        if (isBankRefundItem(rawDet)) netAmt = -amt;
                         else netAmt = amt;
                     }
 
-                    if (src.includes('หนังสือ') || pName.includes('หนังสือ')) spentBook += netAmt;
-                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน') spentEq += netAmt;
-                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน') spentUni += netAmt;
-                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน')) spentAct += netAmt;
+                    if (src.includes('หนังสือ') || pName.includes('หนังสือ') || rawDet.includes('หนังสือ')) spentBook += netAmt;
+                    else if (src === 'ค่าอุปกรณ์การเรียน' || pName === 'ค่าอุปกรณ์การเรียน' || rawDet.includes('อุปกรณ์')) spentEq += netAmt;
+                    else if (src === 'ค่าเครื่องแบบนักเรียน' || pName === 'ค่าเครื่องแบบนักเรียน' || rawDet.includes('เครื่องแบบ')) spentUni += netAmt;
+                    else if (src === 'งบกิจกรรมพัฒ' || src === 'กิจกรรมพัฒนาผู้เรียน' || pName.includes('กิจกรรมพัฒนาผู้เรียน') || rawDet.includes('กิจกรรมพัฒนาผู้เรียน')) spentAct += netAmt;
                     else if (src === 'งบเงินอุดหนุน' || src === 'เงินอุดหนุน' || pName === 'งบเงินอุดหนุน' || pName === 'เงินอุดหนุน' || pName.includes('รายหัว')) spentHead += netAmt;
                     else spentHead += netAmt;
                 });
@@ -8239,18 +8247,18 @@ function updateSoundUI() {
                         if (Array.isArray(acts) && acts.length > 0) {
                             acts.forEach(a => {
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                if ((a.name || '').includes('คืนเงิน') || (a.name || '').includes('คืน')) {
+                                if (isBankRefundItem(a.name)) {
                                     netAmt -= aAmt;
                                 } else {
                                     netAmt += aAmt;
                                 }
                             });
                         } else {
-                            if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                            if (isBankRefundItem(rawDet)) netAmt = -amt;
                             else netAmt = amt;
                         }
                     } catch (err) {
-                        if (rawDet.includes('คืนเงิน') || rawDet.includes('คืน')) netAmt = -amt;
+                        if (isBankRefundItem(rawDet)) netAmt = -amt;
                         else netAmt = amt;
                     }
 
@@ -8528,7 +8536,7 @@ function updateSoundUI() {
                             acts.forEach(a => {
                                 let aName = (a.name || '').trim();
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                let sign = (aName.includes('คืนเงิน') || aName.includes('คืน')) ? -1 : 1;
+                                let sign = isBankRefundItem(aName) ? -1 : 1;
                                 let effAmt = aAmt * sign;
                                 expMap[pName] = (expMap[pName] || 0) + effAmt;
                                 expensesByActMap[pName][aName] = (expensesByActMap[pName][aName] || 0) + effAmt;
@@ -8540,14 +8548,14 @@ function updateSoundUI() {
                             });
                         } else {
                             let rTrim = (rawDet || '').trim();
-                            let sign = (rTrim.includes('คืนเงิน') || rTrim.includes('คืน')) ? -1 : 1;
+                            let sign = isBankRefundItem(rTrim) ? -1 : 1;
                             let effAmt = totalAmt * sign;
                             expMap[pName] = (expMap[pName] || 0) + effAmt;
                             expensesByActMap[pName][rTrim] = (expensesByActMap[pName][rTrim] || 0) + effAmt;
                         }
                     } catch (err) {
                         let rTrim = (rawDet || '').trim();
-                        let sign = (rTrim.includes('คืนเงิน') || rTrim.includes('คืน')) ? -1 : 1;
+                        let sign = isBankRefundItem(rTrim) ? -1 : 1;
                         let effAmt = totalAmt * sign;
                         expMap[pName] = (expMap[pName] || 0) + effAmt;
                         expensesByActMap[pName][rTrim] = (expensesByActMap[pName][rTrim] || 0) + effAmt;
@@ -8736,7 +8744,7 @@ function updateSoundUI() {
                             acts.forEach(a => {
                                 let aName = (a.name || '').trim();
                                 let aAmt = Math.abs(Number(a.amount) || 0);
-                                let sign = (aName.includes('คืนเงิน') || aName.includes('คืน')) ? -1 : 1;
+                                let sign = isBankRefundItem(aName) ? -1 : 1;
                                 let effAmt = aAmt * sign;
                                 expMap[pName] = (expMap[pName] || 0) + effAmt;
                                 expensesByActMap[pName][aName] = (expensesByActMap[pName][aName] || 0) + effAmt;
@@ -8748,14 +8756,14 @@ function updateSoundUI() {
                             });
                         } else {
                             let rTrim = (rawDet || '').trim();
-                            let sign = (rTrim.includes('คืนเงิน') || rTrim.includes('คืน')) ? -1 : 1;
+                            let sign = isBankRefundItem(rTrim) ? -1 : 1;
                             let effAmt = totalAmt * sign;
                             expMap[pName] = (expMap[pName] || 0) + effAmt;
                             expensesByActMap[pName][rTrim] = (expensesByActMap[pName][rTrim] || 0) + effAmt;
                         }
                     } catch (err) {
                         let rTrim = (rawDet || '').trim();
-                        let sign = (rTrim.includes('คืนเงิน') || rTrim.includes('คืน')) ? -1 : 1;
+                        let sign = isBankRefundItem(rTrim) ? -1 : 1;
                         let effAmt = totalAmt * sign;
                         expMap[pName] = (expMap[pName] || 0) + effAmt;
                         expensesByActMap[pName][rTrim] = (expensesByActMap[pName][rTrim] || 0) + effAmt;
@@ -14151,7 +14159,7 @@ function updateSoundUI() {
                             if (targetMatch && targetMatch[1]) {
                                 recordActionPlanExpense(pName, targetMatch[1].trim(), -aAmt, term);
                             } else {
-                                let isRefund = aName.includes('คืนเงิน') || aName.includes('คืน');
+                                let isRefund = isBankRefundItem(aName);
                                 recordActionPlanExpense(pName, aName, isRefund ? -aAmt : aAmt, term);
                             }
                         });
@@ -14163,7 +14171,7 @@ function updateSoundUI() {
                 if (targetMatch && targetMatch[1]) {
                     recordActionPlanExpense(pName, targetMatch[1].trim(), -totalAmt, term);
                 } else {
-                    let isRefund = rawDet.includes('คืนเงิน') || rawDet.includes('คืน');
+                    let isRefund = isBankRefundItem(rawDet);
                     recordActionPlanExpense(pName, rawDet, isRefund ? -totalAmt : totalAmt, term);
                 }
             });
@@ -14217,7 +14225,7 @@ function updateSoundUI() {
                             }
                         }
                     }
-                    let isRef = det.includes('คืนเงิน') || (matchedAct && matchedAct.includes('คืนเงิน'));
+                    let isRef = isBankRefundItem(det) || isBankRefundItem(matchedAct);
                     recordActionPlanExpense(matchedProj, matchedAct || det, isRef ? -amt : amt, term);
                 }
             });
