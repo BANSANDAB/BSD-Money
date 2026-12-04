@@ -2643,23 +2643,25 @@
                 </div>
 
                 <!-- สรุปรวมตามรายการของทั้งปีการศึกษา (เงินรายหัวรวม, กิจกรรมพัฒนารวม, ยอดรวมทั้งสิ้น) -->
-                <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center bg-white p-3 rounded-3 border gap-2 shadow-xs">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-danger px-3 py-1 fs-6 rounded-pill"><i class="fas fa-coins me-1"></i> ยอดรวมทั้งปีการศึกษา</span>
-                        <span class="fw-bold text-dark">สรุปคำนวณรวมทั้งปี (ภาค 1 + 2):</span>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <div class="p-1 px-3 rounded bg-primary-subtle border border-primary-subtle small text-center">
-                            <div class="text-primary fw-bold" style="font-size: 0.75rem;"><i class="fas fa-coins me-1"></i>เงินรายหัวรวม</div>
-                            <strong class="text-primary fs-6"><span id="ap_bar_grand_head">0</span> บาท</strong>
+                <div class="mt-3 pt-2 border-top d-flex justify-content-center">
+                    <div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="badge bg-danger px-2 py-1 rounded-pill" style="font-size: 0.72rem;"><i class="fas fa-coins me-1"></i>ยอดรวมทั้งปีการศึกษา</span>
+                            <span class="fw-semibold text-muted" style="font-size: 0.72rem;">(ภาค 1 + 2):</span>
                         </div>
-                        <div class="p-1 px-3 rounded bg-info-subtle border border-info-subtle small text-center">
-                            <div class="text-info fw-bold" style="font-size: 0.75rem;"><i class="fas fa-tasks me-1"></i>กิจกรรมพัฒนารวม</div>
-                            <strong class="text-info fs-6"><span id="ap_bar_grand_act">0</span> บาท</strong>
-                        </div>
-                        <div class="p-1 px-3 rounded bg-danger-subtle border border-danger-subtle small text-center">
-                            <div class="text-danger fw-bold" style="font-size: 0.75rem;"><i class="fas fa-wallet me-1"></i>รวมงบประมาณทั้งสิ้น</div>
-                            <strong class="text-danger fs-6"><span id="ap_bar_grand_total">0</span> บาท</strong>
+                        <div class="d-flex flex-wrap align-items-center justify-content-center gap-1">
+                            <div class="px-2 py-1 rounded bg-primary-subtle border border-primary-subtle" style="font-size: 0.72rem;">
+                                <span class="text-primary fw-semibold"><i class="fas fa-coins me-1"></i>เงินรายหัวรวม:</span>
+                                <strong class="text-primary" style="font-size: 0.8rem;"><span id="ap_bar_grand_head">0</span> บาท</strong>
+                            </div>
+                            <div class="px-2 py-1 rounded bg-info-subtle border border-info-subtle" style="font-size: 0.72rem;">
+                                <span class="text-info fw-semibold"><i class="fas fa-tasks me-1"></i>กิจกรรมพัฒนารวม:</span>
+                                <strong class="text-info" style="font-size: 0.8rem;"><span id="ap_bar_grand_act">0</span> บาท</strong>
+                            </div>
+                            <div class="px-2 py-1 rounded bg-danger-subtle border border-danger-subtle" style="font-size: 0.72rem;">
+                                <span class="text-danger fw-semibold"><i class="fas fa-wallet me-1"></i>รวมทั้งสิ้น:</span>
+                                <strong class="text-danger" style="font-size: 0.8rem;"><span id="ap_bar_grand_total">0</span> บาท</strong>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2707,8 +2709,8 @@
 
                 <!-- ยอดเงินสรุปด้านบนตาราง: งบประมาณโครงการทั้งหมด และ ยอดเงินโครงการกิจกรรมพัฒนาผู้เรียนทั้งหมด (แถวเดียวกัน col-6 ทั้ง 2 ฝั่ง) -->
                 <div class="row g-2 mb-3 align-items-stretch">
-                    <!-- การ์ดที่ 1: ยอดเงินงบประมาณโครงการทั้งหมด (แยกแหล่งเงิน ไม่มี icon อยู่แถวเดียวกัน) -->
-                    <div class="col-6">
+                    <!-- การ์ดที่ 1 (กรอบซ้าย): ยอดเงินงบประมาณโครงการทั้งหมด -->
+                    <div class="col-12 col-md-6">
                         <div class="p-2 p-md-3 bg-white border border-primary border-2 rounded-3 shadow-xs d-flex flex-column justify-content-between h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <div class="d-flex align-items-center gap-2">
@@ -2722,21 +2724,31 @@
                                 </div>
                                 <span class="badge bg-primary text-white px-2 py-1 rounded-pill" id="apTotalProjectsCountBadge" style="font-size: 0.7rem;">21 โครงการ</span>
                             </div>
-                            <!-- แยกแหล่งเงิน: เงินอุดหนุน และ เงินรายได้สถานศึกษา (ตัด Icon ออก และให้อยู่แถวเดียวกัน) -->
-                            <div class="pt-2 border-top d-flex align-items-center flex-nowrap gap-1 text-nowrap overflow-hidden" style="font-size: 0.68rem; white-space: nowrap;">
-                                <span class="text-muted fw-semibold flex-shrink-0" style="font-size: 0.68rem;">แยกแหล่งเงิน:</span>
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2 py-0.5 flex-shrink-0" style="font-size: 0.67rem;">
-                                    เงินอุดหนุน: <strong id="apSubBudget">0</strong>
+                            <!-- ยอดโครงการตามแหล่งเงิน (เงินอุดหนุน, เงินรายได้) -->
+                            <div class="pt-2 pb-1 border-top d-flex align-items-center flex-wrap gap-1" style="font-size: 0.67rem;">
+                                <span class="text-muted fw-semibold flex-shrink-0" style="font-size: 0.67rem;">ยอดโครงการ:</span>
+                                <span class="badge bg-light text-primary border border-primary-subtle fw-semibold px-2 py-0.5" style="font-size: 0.65rem;">
+                                    เงินอุดหนุน: <strong id="apSubTotalBudget">0</strong>
                                 </span>
-                                <span class="badge border fw-semibold px-2 py-0.5 flex-shrink-0" style="background-color: #f3e8ff; border-color: #d8b4fe !important; color: #6b21a8 !important; font-size: 0.67rem;">
-                                    รายได้สถานศึกษา: <strong id="apIncBudget">0</strong>
+                                <span class="badge bg-light border fw-semibold px-2 py-0.5" style="border-color: #d8b4fe !important; color: #6b21a8 !important; font-size: 0.65rem;">
+                                    เงินรายได้: <strong id="apIncTotalBudget">0</strong>
+                                </span>
+                            </div>
+                            <!-- แยกแหล่งเงิน: แสดงยอดคงเหลือตามแหล่งเงิน -->
+                            <div class="pt-1 border-top d-flex align-items-center flex-wrap gap-1" style="font-size: 0.67rem;">
+                                <span class="text-muted fw-semibold flex-shrink-0" style="font-size: 0.67rem;">คงเหลือ:</span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2 py-0.5" style="font-size: 0.66rem;">
+                                    อุดหนุน: <strong id="apSubBudget">0</strong>
+                                </span>
+                                <span class="badge border fw-semibold px-2 py-0.5" style="background-color: #f3e8ff; border-color: #d8b4fe !important; color: #6b21a8 !important; font-size: 0.66rem;">
+                                    รายได้ฯ: <strong id="apIncBudget">0</strong>
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- การ์ดที่ 2: ยอดเงินโครงการกิจกรรมพัฒนาผู้เรียนทั้งหมด -->
-                    <div class="col-6">
+                    <!-- การ์ดที่ 2 (กรอบขวา): ยอดเงินโครงการกิจกรรมพัฒนาผู้เรียนทั้งหมด -->
+                    <div class="col-12 col-md-6">
                         <div class="p-2 p-md-3 bg-white border border-info border-2 rounded-3 shadow-xs d-flex flex-column justify-content-between h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <div class="d-flex align-items-center gap-2">
@@ -2750,15 +2762,19 @@
                                 </div>
                                 <span class="badge bg-info text-white px-2 py-1 rounded-pill" style="font-size: 0.7rem;">กิจกรรมพัฒนาฯ</span>
                             </div>
-                            <!-- แหล่งเงินของกิจกรรมพัฒนาผู้เรียน -->
-                            <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-1 text-nowrap flex-wrap" style="font-size: 0.68rem;">
-                                <div class="d-flex align-items-center gap-1">
-                                    <span class="text-muted fw-semibold flex-shrink-0">แหล่งเงิน:</span>
-                                    <span class="badge bg-info-subtle text-info border border-info-subtle fw-semibold px-2 py-0.5" style="font-size: 0.66rem;">
-                                        <i class="fas fa-check-circle me-1"></i>งบเงินอุดหนุน (กิจกรรมพัฒนาผู้เรียน)
-                                    </span>
-                                </div>
-                                <span class="text-muted fw-semibold" id="apActDetailsCountBadge" style="font-size: 0.68rem;">1 โครงการ (5 กิจกรรม)</span>
+                            <!-- ยอดโครงการตามแหล่งเงิน (กิจกรรมพัฒนาผู้เรียน) -->
+                            <div class="pt-2 pb-1 border-top d-flex align-items-center flex-wrap gap-1" style="font-size: 0.67rem;">
+                                <span class="text-muted fw-semibold flex-shrink-0" style="font-size: 0.67rem;">ยอดโครงการ:</span>
+                                <span class="badge bg-light text-info border border-info-subtle fw-semibold px-2 py-0.5" style="font-size: 0.65rem;">
+                                    กิจกรรมพัฒนาผู้เรียน: <strong id="apActTotalBudgetBadge">0</strong>
+                                </span>
+                            </div>
+                            <!-- แหล่งเงินของกิจกรรมพัฒนาผู้เรียน (แสดงยอดคงเหลือ) -->
+                            <div class="pt-1 border-top d-flex align-items-center flex-wrap gap-1" style="font-size: 0.67rem;">
+                                <span class="text-muted fw-semibold flex-shrink-0" style="font-size: 0.67rem;">คงเหลือ:</span>
+                                <span class="badge bg-info-subtle text-info border border-info-subtle fw-semibold px-2 py-0.5" style="font-size: 0.66rem;">
+                                    <i class="fas fa-check-circle me-1"></i>งบเงินอุดหนุน (กิจกรรมพัฒฯ): <strong id="apActRemain">0</strong>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -13969,6 +13985,7 @@ function updateSoundUI() {
             let subB = 0, subS = 0;
             let incB = 0, incS = 0;
             let actB = 0, actS = 0;
+            let nonActCount = 0;
 
             document.querySelectorAll('.ap-project-header-row').forEach(ph => {
                 let b = parseFloat(ph.getAttribute('data-budget')) || 0;
@@ -13983,33 +14000,52 @@ function updateSoundUI() {
                 totalS += s;
 
                 let isInc = src.includes('รายได้สถานศึกษา');
-                if (isInc) {
-                    incB += b;
-                    incS += s;
-                } else {
-                    subB += b;
-                    subS += s;
-                }
-
                 let isAct = (dept === 'กิจกรรมพัฒนาผู้เรียน' || src.includes('กิจกรรมพัฒนาผู้เรียน') || pName.includes('กิจกรรมพัฒนาผู้เรียน'));
+
                 if (isAct) {
                     actB += b;
                     actS += s;
+                } else {
+                    nonActCount++;
+                    if (isInc) {
+                        incB += b;
+                        incS += s;
+                    } else {
+                        subB += b;
+                        subS += s;
+                    }
                 }
             });
 
-            let netTotal = totalB - totalS;
+            let nonActTotalB = subB + incB;
             let netSub = subB - subS;
             let netInc = incB - incS;
             let netAct = actB - actS;
 
             let totalProjBudgetEl = document.getElementById('apTotalProjectsBudget');
+            let totalProjCountBadgeEl = document.getElementById('apTotalProjectsCountBadge');
             let totalActBudgetEl = document.getElementById('apTotalActProjectsBudget');
+            let subTotalBudgetEl = document.getElementById('apSubTotalBudget');
+            let incTotalBudgetEl = document.getElementById('apIncTotalBudget');
+            let actTotalBudgetBadgeEl = document.getElementById('apActTotalBudgetBadge');
             let subBudgetEl = document.getElementById('apSubBudget');
             let incBudgetEl = document.getElementById('apIncBudget');
+            let actRemainEl = document.getElementById('apActRemain');
 
+            if (totalProjCountBadgeEl) {
+                totalProjCountBadgeEl.innerText = nonActCount + ' โครงการ';
+            }
             if (totalProjBudgetEl) {
-                totalProjBudgetEl.innerText = formatMoney(netTotal, true);
+                totalProjBudgetEl.innerText = formatMoney(nonActTotalB, true);
+            }
+            if (subTotalBudgetEl) {
+                subTotalBudgetEl.innerText = formatMoney(subB, true);
+            }
+            if (incTotalBudgetEl) {
+                incTotalBudgetEl.innerText = formatMoney(incB, true);
+            }
+            if (actTotalBudgetBadgeEl) {
+                actTotalBudgetBadgeEl.innerText = formatMoney(actB, true);
             }
             if (subBudgetEl) {
                 subBudgetEl.innerText = formatMoney(netSub, true);
@@ -14018,7 +14054,10 @@ function updateSoundUI() {
                 incBudgetEl.innerText = formatMoney(netInc, true);
             }
             if (totalActBudgetEl) {
-                totalActBudgetEl.innerText = formatMoney(netAct, true);
+                totalActBudgetEl.innerText = formatMoney(actB, true);
+            }
+            if (actRemainEl) {
+                actRemainEl.innerText = formatMoney(netAct, true);
             }
         }
 
