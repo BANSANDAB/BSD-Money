@@ -450,6 +450,54 @@ function saveEbudgetData(fy, ebudgetData) {
 }
 
 /**
+ * สร้างไฟล์ Google Docs ใบขอเบิกงบประมาณจากเทมเพลต (พร้อม fallback โฟลเดอร์และคืนค่า error ถ้าสร้างไม่สำเร็จ)
+ */
+function createWithdrawDocFromTemplate(wd, filePrefix) {
+  if (typeof WITHDRAW_DOC_TEMPLATE_ID === 'undefined' || !WITHDRAW_DOC_TEMPLATE_ID) {
+    return { url: '', error: 'ไม่พบ WITHDRAW_DOC_TEMPLATE_ID' };
+  }
+  try {
+    const templateFile = DriveApp.getFileById(WITHDRAW_DOC_TEMPLATE_ID);
+    const safeProj = String(wd.project || 'โครงการ').replace(/[\\/:*?"<>|]/g, '_').substring(0, 60);
+    const safeDate = String(wd.dateThai || '').replace(/[\\/:*?"<>|]/g, '-');
+    const fileName = `${filePrefix}_${safeProj}_${safeDate}`;
+
+    let newFile;
+    try {
+      const folder = getTargetFolder();
+      newFile = templateFile.makeCopy(fileName, folder);
+    } catch (folderErr) {
+      newFile = templateFile.makeCopy(fileName);
+    }
+
+    try {
+      newFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e) {}
+
+    const doc = DocumentApp.openById(newFile.getId());
+    const body = doc.getBody();
+    body.replaceText('{{dateThai}}', wd.dateThai || '');
+    body.replaceText('{{project}}', wd.project || '');
+    body.replaceText('{{owner}}', wd.owner || '');
+    body.replaceText('{{detail}}', wd.detail || '');
+    body.replaceText('{{activity}}', wd.activity || '');
+    body.replaceText('{{dept}}', wd.dept || '');
+    body.replaceText('{{source}}', wd.source || '');
+    body.replaceText('{{amount}}', formatMoneyGAS(wd.amount));
+    body.replaceText('{{amountThai}}', wd.amountThai || '');
+    body.replaceText('{{fullBudget}}', formatMoneyGAS(wd.fullBudget));
+    body.replaceText('{{taken}}', formatMoneyGAS(wd.taken));
+    body.replaceText('{{remain}}', formatMoneyGAS(wd.remain));
+
+    doc.saveAndClose();
+    return { url: newFile.getUrl(), error: '' };
+  } catch (docErr) {
+    Logger.log('Could not generate withdraw doc in Drive: ' + docErr.toString());
+    return { url: '', error: docErr.toString() };
+  }
+}
+
+/**
  * บันทึกใบเบิกงบประมาณ และสร้างไฟล์ Google Docs ลงใน Folder ที่กำหนด
  */
 function saveWithdrawalAndGenerateDoc(wd) {
@@ -457,39 +505,8 @@ function saveWithdrawalAndGenerateDoc(wd) {
     ensureSheetsExist();
     const ss = getSpreadsheet();
     const sheet = ss.getSheetByName('บันทึกขอเบิกงบประมาณ');
-    let docUrl = '';
-
-    try {
-      if (typeof WITHDRAW_DOC_TEMPLATE_ID !== 'undefined' && WITHDRAW_DOC_TEMPLATE_ID) {
-        const templateFile = DriveApp.getFileById(WITHDRAW_DOC_TEMPLATE_ID);
-        const folder = getTargetFolder();
-
-        const newFile = templateFile.makeCopy(`ใบขอเบิก_${wd.project}_${wd.dateThai}`, folder);
-        try { 
-          newFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); 
-        } catch (e) {}
-
-        const doc = DocumentApp.openById(newFile.getId());
-        const body = doc.getBody();
-        body.replaceText('{{dateThai}}', wd.dateThai || '');
-        body.replaceText('{{project}}', wd.project || '');
-        body.replaceText('{{owner}}', wd.owner || '');
-        body.replaceText('{{detail}}', wd.detail || '');
-        body.replaceText('{{activity}}', wd.activity || '');
-        body.replaceText('{{dept}}', wd.dept || '');
-        body.replaceText('{{source}}', wd.source || '');
-        body.replaceText('{{amount}}', formatMoneyGAS(wd.amount));
-        body.replaceText('{{amountThai}}', wd.amountThai || '');
-        body.replaceText('{{fullBudget}}', formatMoneyGAS(wd.fullBudget));
-        body.replaceText('{{taken}}', formatMoneyGAS(wd.taken));
-        body.replaceText('{{remain}}', formatMoneyGAS(wd.remain));
-
-        doc.saveAndClose();
-        docUrl = newFile.getUrl();
-      }
-    } catch (docErr) {
-      Logger.log('Could not generate withdraw doc in Drive: ' + docErr.toString());
-    }
+    const docResult = createWithdrawDocFromTemplate(wd, 'ใบขอเบิก');
+    const docUrl = docResult.url || '';
 
     sheet.appendRow([
       new Date().toLocaleString('th-TH'), 
@@ -511,6 +528,7 @@ function saveWithdrawalAndGenerateDoc(wd) {
 
     let res = getAllData();
     res.url = docUrl;
+    res.docError = docResult.error || '';
     return res;
   } catch (error) { 
     return { success: false, error: error.toString() }; 
@@ -535,37 +553,8 @@ function editWithdrawalAndRegenerateDoc(rowNum, wd, oldDocUrl) {
       } catch (e) {}
     }
 
-    let docUrl = oldDocUrl || '';
-    try {
-      if (typeof WITHDRAW_DOC_TEMPLATE_ID !== 'undefined' && WITHDRAW_DOC_TEMPLATE_ID) {
-        const templateFile = DriveApp.getFileById(WITHDRAW_DOC_TEMPLATE_ID);
-        const folder = getTargetFolder();
-        const newFile = templateFile.makeCopy(`ใบขอเบิก(แก้ไข)_${wd.project}_${wd.dateThai}`, folder);
-        try { 
-          newFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); 
-        } catch (e) {}
-
-        const doc = DocumentApp.openById(newFile.getId());
-        const body = doc.getBody();
-        body.replaceText('{{dateThai}}', wd.dateThai || '');
-        body.replaceText('{{project}}', wd.project || '');
-        body.replaceText('{{owner}}', wd.owner || '');
-        body.replaceText('{{detail}}', wd.detail || '');
-        body.replaceText('{{activity}}', wd.activity || '');
-        body.replaceText('{{dept}}', wd.dept || '');
-        body.replaceText('{{source}}', wd.source || '');
-        body.replaceText('{{amount}}', formatMoneyGAS(wd.amount));
-        body.replaceText('{{amountThai}}', wd.amountThai || '');
-        body.replaceText('{{fullBudget}}', formatMoneyGAS(wd.fullBudget));
-        body.replaceText('{{taken}}', formatMoneyGAS(wd.taken));
-        body.replaceText('{{remain}}', formatMoneyGAS(wd.remain));
-
-        doc.saveAndClose();
-        docUrl = newFile.getUrl();
-      }
-    } catch (docErr) {
-      Logger.log('Could not regenerate withdraw doc in Drive: ' + docErr.toString());
-    }
+    const docResult = createWithdrawDocFromTemplate(wd, 'ใบขอเบิก(แก้ไข)');
+    const docUrl = docResult.url || oldDocUrl || '';
 
     let rowValues = [
       wd.dateThai, 
@@ -588,6 +577,7 @@ function editWithdrawalAndRegenerateDoc(rowNum, wd, oldDocUrl) {
 
     let res = getAllData();
     res.url = docUrl;
+    res.docError = docResult.error || '';
     return res;
   } catch (error) { 
     return { success: false, error: error.toString() }; 
