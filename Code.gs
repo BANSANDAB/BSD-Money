@@ -96,6 +96,8 @@ function handleApiRequest(action, data) {
       result = saveWithdrawalAndGenerateDoc(data.wd);
     } else if (action === 'editWithdrawalAndRegenerateDoc') {
       result = editWithdrawalAndRegenerateDoc(data.rowNum, data.wd, data.oldDocUrl);
+    } else if (action === 'generateWithdrawDocForRow') {
+      result = generateWithdrawDocForRow(data.rowNum);
     } else if (action === 'addProjectData') {
       result = addProjectData(data.projectData);
     } else if (action === 'cloneProjectsForYear') {
@@ -581,6 +583,49 @@ function editWithdrawalAndRegenerateDoc(rowNum, wd, oldDocUrl) {
     return res;
   } catch (error) { 
     return { success: false, error: error.toString() }; 
+  }
+}
+
+/**
+ * สร้างไฟล์ Google Docs ใบขอเบิกตามเทมเพลตที่กำหนด สำหรับแถวข้อมูลเดิมที่ยังไม่มีลิงก์เอกสาร
+ */
+function generateWithdrawDocForRow(rowNum) {
+  try {
+    ensureSheetsExist();
+    const ss = getSpreadsheet();
+    const sheet = ss.getSheetByName('บันทึกขอเบิกงบประมาณ');
+    const rNum = Number(rowNum);
+    if (!sheet || isNaN(rNum) || rNum < 2) {
+      return { success: false, error: 'ไม่พบแถวข้อมูลใบขอเบิกที่ระบุ' };
+    }
+    const vals = sheet.getRange(rNum, 1, 1, 14).getDisplayValues()[0];
+    const wd = {
+      dateThai: vals[1] || '',
+      project: vals[2] || '',
+      owner: vals[3] || '',
+      detail: vals[4] || '',
+      activity: vals[5] || '',
+      dept: vals[6] || '',
+      source: vals[7] || '',
+      amount: vals[8] || '0',
+      amountThai: vals[9] || '',
+      fullBudget: vals[10] || '0',
+      taken: vals[11] || '0',
+      remain: vals[12] || '0'
+    };
+    const docResult = createWithdrawDocFromTemplate(wd, 'ใบขอเบิก');
+    const docUrl = docResult.url || '';
+    if (docUrl) {
+      ensureSheetCapacity(sheet, rNum, 14);
+      sheet.getRange(rNum, 14).setValue(docUrl);
+      SpreadsheetApp.flush();
+    }
+    let res = getAllData();
+    res.url = docUrl;
+    res.docError = docResult.error || '';
+    return res;
+  } catch (error) {
+    return { success: false, error: error.toString() };
   }
 }
 
