@@ -1172,6 +1172,11 @@
             border-color: #86b7fe !important;
             opacity: 1 !important;
         }
+        .ap-act-expense-input::placeholder {
+            color: #495057 !important;
+            opacity: 0.85 !important;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -3991,6 +3996,18 @@
                                 <small class="text-muted">งบประมาณรายรับ - รายจ่าย รอบ 6 เดือน และ 12 เดือน</small>
                             </div>
                             <span class="badge text-white px-2 py-1 small rounded-pill ms-2" style="background-color: #059669;">Ebudget</span>
+                        </label>
+                    </div>
+
+                    <!-- 9. แผนปฏิบัติการประจำปี -->
+                    <div class="col-md-6 col-12">
+                        <label class="print-option-card d-flex align-items-center p-3 rounded-3 border bg-light h-100 shadow-sm" style="cursor: pointer;">
+                            <input class="form-check-input print-report-chk me-3 fs-5" type="checkbox" id="chkP12">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-dark" style="font-size: 0.95rem;">9. แผนปฏิบัติการประจำปี</div>
+                                <small class="text-muted">สรุปโครงการ/กิจกรรม งบประมาณ รายจ่าย และยอดคงเหลือประจำปี</small>
+                            </div>
+                            <span class="badge bg-info text-white px-2 py-1 small rounded-pill ms-2">แผนปฏิบัติการ</span>
                         </label>
                     </div>
                 </div>
@@ -10718,6 +10735,10 @@ function updateSoundUI() {
                 let t = getEbudgetPrintHtml();
                 if (t) html += t;
             }
+            if (document.getElementById('chkP12')?.checked) {
+                let t = getActionPlanPrintHtml();
+                if (t) html += t;
+            }
 
             if (!html.trim()) {
                 alert('กรุณาเลือกรายงานที่ต้องการพิมพ์อย่างน้อย 1 รายการ');
@@ -10726,6 +10747,87 @@ function updateSoundUI() {
 
             document.getElementById('actualPrintArea').innerHTML = html;
             window.print();
+        }
+
+        function getActionPlanPrintHtml() {
+            const tblEl = document.getElementById('apProjectsTable');
+            if (!tblEl) return '';
+            const tbody = tblEl.querySelector('tbody');
+            if (!tbody || !tbody.querySelector('.ap-project-header-row')) {
+                if (typeof renderActionPlanProjects === 'function') {
+                    renderActionPlanProjects();
+                }
+            }
+
+            const t = tblEl.cloneNode(true);
+            t.className = 'table print-table';
+            t.removeAttribute('style');
+
+            // แปลงช่อง input รายจ่ายเป็นข้อความตัวเลขก่อนลบ tag input ออก
+            t.querySelectorAll('.ap-activity-row').forEach(row => {
+                const input = row.querySelector('.ap-act-expense-input');
+                if (input) {
+                    const actualSpent = parseFloat(row.getAttribute('data-actual-spent')) || 0;
+                    const valStr = (input.value !== undefined && String(input.value).trim() !== '')
+                        ? String(input.value).trim()
+                        : String(actualSpent);
+                    const num = parseFloat(valStr.replace(/,/g, '')) || 0;
+                    const span = document.createElement('span');
+                    span.textContent = formatMoney(num, false);
+                    if (input.value !== undefined && String(input.value).trim() !== '') {
+                        span.style.fontWeight = 'bold';
+                        span.style.color = '#b91c1c';
+                    }
+                    input.parentNode.replaceChild(span, input);
+                }
+            });
+
+            t.querySelectorAll('i, svg, input, button, .btn, .no-print').forEach(el => el.remove());
+
+            const thRow = t.querySelector('thead tr');
+            if (thRow) {
+                Array.from(thRow.children).forEach(th => {
+                    th.removeAttribute('style');
+                    if (th.classList.contains('no-print') || th.innerText.includes('จัดการ')) {
+                        th.remove();
+                    }
+                });
+                const widths = ['6%', '49%', '15%', '15%', '15%'];
+                Array.from(thRow.children).forEach((th, i) => th.setAttribute('width', widths[i] || 'auto'));
+            }
+
+            t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => {
+                const cells = Array.from(tr.children);
+                if (cells.length >= 6) {
+                    cells[cells.length - 1].remove();
+                }
+            });
+
+            const acadYear = (typeof currentActionPlanYear !== 'undefined' && currentActionPlanYear) ? currentActionPlanYear : currentFY;
+            const totalProj = document.getElementById('apTotalProjectsBudget')?.innerText || '0';
+            const totalSub = document.getElementById('apSubTotalBudget')?.innerText || '0';
+            const totalInc = document.getElementById('apIncTotalBudget')?.innerText || '0';
+            const remSub = document.getElementById('apSubBudget')?.innerText || '0';
+            const remInc = document.getElementById('apIncBudget')?.innerText || '0';
+            const totalAct = document.getElementById('apTotalActProjectsBudget')?.innerText || '0';
+            const remAct = document.getElementById('apActRemain')?.innerText || '0';
+
+            return `
+            <div class="print-section print-page-break">
+                <div class="print-doc-header text-center">
+                    <img src="https://lh3.googleusercontent.com/d/1sL_YBHAatatobDZG11BL-f7ByJIgGwJM" alt="Logo" class="print-school-logo" onerror="this.src='https://drive.google.com/thumbnail?id=1sL_YBHAatatobDZG11BL-f7ByJIgGwJM&sz=w200'">
+                    <div class="print-header-line1">แผนปฏิบัติการประจำปีการศึกษา ${acadYear}</div>
+                    <div class="print-header-line2">สรุปโครงการ/กิจกรรม งบประมาณ รายจ่าย และยอดคงเหลือ</div>
+                    <div class="print-header-line3">โรงเรียนบ้านสันดาบ</div>
+                </div>
+                <div style="margin-bottom: 10px; font-size: 13pt; border: 1px solid #cbd5e1; padding: 6px 10px;">
+                    <strong>งบโครงการทั่วไป (อุดหนุน/รายได้):</strong> ${totalProj} บาท (อุดหนุน: ${totalSub} | รายได้: ${totalInc}) &nbsp;|&nbsp;
+                    <strong>คงเหลือ:</strong> อุดหนุน ${remSub} / รายได้ ${remInc} บาท<br>
+                    <strong>กิจกรรมพัฒนาผู้เรียน:</strong> ${totalAct} บาท &nbsp;|&nbsp;
+                    <strong>คงเหลือ:</strong> ${remAct} บาท
+                </div>
+                ${t.outerHTML}
+            </div>`;
         }
 
         function stripActionCol(id) {
@@ -12952,6 +13054,87 @@ function updateSoundUI() {
             window.print();
         }
 
+        function getActionPlanPrintHtml() {
+            const tblEl = document.getElementById('apProjectsTable');
+            if (!tblEl) return '';
+            const tbody = tblEl.querySelector('tbody');
+            if (!tbody || !tbody.querySelector('.ap-project-header-row')) {
+                if (typeof renderActionPlanProjects === 'function') {
+                    renderActionPlanProjects();
+                }
+            }
+
+            const t = tblEl.cloneNode(true);
+            t.className = 'table print-table';
+            t.removeAttribute('style');
+
+            // แปลงช่อง input รายจ่ายเป็นข้อความตัวเลขก่อนลบ tag input ออก
+            t.querySelectorAll('.ap-activity-row').forEach(row => {
+                const input = row.querySelector('.ap-act-expense-input');
+                if (input) {
+                    const actualSpent = parseFloat(row.getAttribute('data-actual-spent')) || 0;
+                    const valStr = (input.value !== undefined && String(input.value).trim() !== '')
+                        ? String(input.value).trim()
+                        : String(actualSpent);
+                    const num = parseFloat(valStr.replace(/,/g, '')) || 0;
+                    const span = document.createElement('span');
+                    span.textContent = formatMoney(num, false);
+                    if (input.value !== undefined && String(input.value).trim() !== '') {
+                        span.style.fontWeight = 'bold';
+                        span.style.color = '#b91c1c';
+                    }
+                    input.parentNode.replaceChild(span, input);
+                }
+            });
+
+            t.querySelectorAll('i, svg, input, button, .btn, .no-print').forEach(el => el.remove());
+
+            const thRow = t.querySelector('thead tr');
+            if (thRow) {
+                Array.from(thRow.children).forEach(th => {
+                    th.removeAttribute('style');
+                    if (th.classList.contains('no-print') || th.innerText.includes('จัดการ')) {
+                        th.remove();
+                    }
+                });
+                const widths = ['6%', '49%', '15%', '15%', '15%'];
+                Array.from(thRow.children).forEach((th, i) => th.setAttribute('width', widths[i] || 'auto'));
+            }
+
+            t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => {
+                const cells = Array.from(tr.children);
+                if (cells.length >= 6) {
+                    cells[cells.length - 1].remove();
+                }
+            });
+
+            const acadYear = (typeof currentActionPlanYear !== 'undefined' && currentActionPlanYear) ? currentActionPlanYear : currentFY;
+            const totalProj = document.getElementById('apTotalProjectsBudget')?.innerText || '0';
+            const totalSub = document.getElementById('apSubTotalBudget')?.innerText || '0';
+            const totalInc = document.getElementById('apIncTotalBudget')?.innerText || '0';
+            const remSub = document.getElementById('apSubBudget')?.innerText || '0';
+            const remInc = document.getElementById('apIncBudget')?.innerText || '0';
+            const totalAct = document.getElementById('apTotalActProjectsBudget')?.innerText || '0';
+            const remAct = document.getElementById('apActRemain')?.innerText || '0';
+
+            return `
+            <div class="print-section print-page-break">
+                <div class="print-doc-header text-center">
+                    <img src="https://lh3.googleusercontent.com/d/1sL_YBHAatatobDZG11BL-f7ByJIgGwJM" alt="Logo" class="print-school-logo" onerror="this.src='https://drive.google.com/thumbnail?id=1sL_YBHAatatobDZG11BL-f7ByJIgGwJM&sz=w200'">
+                    <div class="print-header-line1">แผนปฏิบัติการประจำปีการศึกษา ${acadYear}</div>
+                    <div class="print-header-line2">สรุปโครงการ/กิจกรรม งบประมาณ รายจ่าย และยอดคงเหลือ</div>
+                    <div class="print-header-line3">โรงเรียนบ้านสันดาบ</div>
+                </div>
+                <div style="margin-bottom: 10px; font-size: 13pt; border: 1px solid #cbd5e1; padding: 6px 10px;">
+                    <strong>งบโครงการทั่วไป (อุดหนุน/รายได้):</strong> ${totalProj} บาท (อุดหนุน: ${totalSub} | รายได้: ${totalInc}) &nbsp;|&nbsp;
+                    <strong>คงเหลือ:</strong> อุดหนุน ${remSub} / รายได้ ${remInc} บาท<br>
+                    <strong>กิจกรรมพัฒนาผู้เรียน:</strong> ${totalAct} บาท &nbsp;|&nbsp;
+                    <strong>คงเหลือ:</strong> ${remAct} บาท
+                </div>
+                ${t.outerHTML}
+            </div>`;
+        }
+
     
         /* ==========================================
            Thai Buddhist Era DatePicker (พ.ศ.)
@@ -13798,6 +13981,31 @@ function updateSoundUI() {
         function toggleActionPlanExpenseLock() {
             let currentlyLocked = isActionPlanExpenseLocked();
             let newLocked = !currentlyLocked;
+            if (newLocked) {
+                // บันทึกค่าที่พิมพ์ไว้ในทุกช่องรายจ่ายลง localStorage ก่อนล็อค เพื่อไม่ให้ข้อมูลหายเมื่อสลับหน้า
+                let actExpStore = getActionPlanActivityExpenses();
+                let yKey = (currentActionPlanYear || 2569).toString();
+                if (!actExpStore[yKey]) actExpStore[yKey] = {};
+                let hasAnySaved = false;
+                document.querySelectorAll('.ap-act-expense-input').forEach(input => {
+                    let row = input.closest('.ap-activity-row');
+                    if (!row) return;
+                    let pName = row.getAttribute('data-pname') || '';
+                    let aName = row.getAttribute('data-aname') || '';
+                    let valStr = (input.value || '').trim().replace(/,/g, '');
+                    if (valStr !== '') {
+                        let num = parseFloat(valStr);
+                        if (!isNaN(num)) {
+                            if (!actExpStore[yKey][pName]) actExpStore[yKey][pName] = {};
+                            actExpStore[yKey][pName][aName] = num;
+                            hasAnySaved = true;
+                        }
+                    }
+                });
+                if (hasAnySaved) {
+                    saveActionPlanActivityExpenses(actExpStore);
+                }
+            }
             setActionPlanExpenseLocked(newLocked);
             updateActionPlanExpenseLockUI();
 
@@ -13847,35 +14055,45 @@ function updateSoundUI() {
                 }
             }
 
+            let yKey = (currentActionPlanYear || 2569).toString();
+            let actExpStore = getActionPlanActivityExpenses();
+
             document.querySelectorAll('.ap-act-expense-input').forEach(input => {
+                let row = input.closest('.ap-activity-row');
+                let pName = row ? (row.getAttribute('data-pname') || '') : '';
+                let aName = row ? (row.getAttribute('data-aname') || '') : '';
+                let hasCustom = (actExpStore[yKey] && actExpStore[yKey][pName] && actExpStore[yKey][pName][aName] !== undefined && actExpStore[yKey][pName][aName] !== null && String(actExpStore[yKey][pName][aName]).trim() !== '');
+
                 if (locked) {
                     input.disabled = true;
                     input.readOnly = true;
                     input.style.cursor = 'not-allowed';
                     input.style.backgroundColor = '#e9ecef';
-                    input.style.opacity = '0.65';
+                    if (hasCustom || (input.value || '').trim() !== '') {
+                        input.style.color = '#dc3545';
+                        input.style.fontWeight = 'bold';
+                        input.style.opacity = '1';
+                    } else {
+                        input.style.color = '#495057';
+                        input.style.fontWeight = '600';
+                        input.style.opacity = '0.9';
+                    }
                     input.title = 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดปุ่ม "ปลดล็อค" ด้านบนตารางเพื่อแก้ไข';
                 } else {
                     input.disabled = false;
                     input.readOnly = false;
                     input.style.cursor = 'text';
                     input.title = 'พิมพ์กรอกรายจ่ายจริงของกิจกรรมนี้ (ตัวเลขจางๆ คือยอดดึงจากระบบ)';
-                    let row = input.closest('.ap-activity-row');
-                    let pName = row ? (row.getAttribute('data-pname') || '') : '';
-                    let aName = row ? (row.getAttribute('data-aname') || '') : '';
-                    let yKey = (currentActionPlanYear || 2569).toString();
-                    let actExpStore = getActionPlanActivityExpenses();
-                    let hasCustom = (actExpStore[yKey] && actExpStore[yKey][pName] && actExpStore[yKey][pName][aName] !== undefined && actExpStore[yKey][pName][aName] !== null);
                     if (hasCustom) {
                         input.style.color = '#dc3545';
                         input.style.fontWeight = 'bold';
                         input.style.backgroundColor = '#fff';
                         input.style.opacity = '1';
                     } else {
-                        input.style.color = '#6c757d';
+                        input.style.color = '#495057';
                         input.style.fontWeight = '500';
                         input.style.backgroundColor = '#f8f9fa';
-                        input.style.opacity = '0.65';
+                        input.style.opacity = '0.9';
                     }
                 }
             });
@@ -13901,9 +14119,9 @@ function updateSoundUI() {
             let valStr = inputEl.value.trim().replace(/,/g, '');
             if (valStr === '') {
                 delete actExpStore[yKey][pName][aName];
-                inputEl.style.color = '#6c757d';
+                inputEl.style.color = '#495057';
                 inputEl.style.fontWeight = '500';
-                inputEl.style.opacity = '0.65';
+                inputEl.style.opacity = '0.9';
                 inputEl.style.backgroundColor = '#f8f9fa';
             } else {
                 let num = parseFloat(valStr);
@@ -13936,7 +14154,7 @@ function updateSoundUI() {
 
         // คำนวณสรุปยอดรายจ่ายและคงเหลือของโครงการแบบเรียลไทม์
         function updateActionPlanTableRollups(pName) {
-            let actRows = document.querySelectorAll(`.ap-activity-row[data-pname="${pName}"]`);
+            let actRows = Array.from(document.querySelectorAll('.ap-activity-row')).filter(r => (r.getAttribute('data-pname') || '') === pName);
             let sumSpent = 0;
 
             actRows.forEach(row => {
@@ -13955,7 +14173,7 @@ function updateSoundUI() {
                 }
             });
 
-            let projHeader = document.querySelector(`.ap-project-header-row[data-name="${pName}"]`);
+            let projHeader = Array.from(document.querySelectorAll('.ap-project-header-row')).find(r => (r.getAttribute('data-name') || '') === pName);
             if (projHeader) {
                 let budget = parseFloat(projHeader.getAttribute('data-budget')) || 0;
                 let remain = budget - sumSpent;
@@ -14654,31 +14872,22 @@ function updateSoundUI() {
                     }
                     if (actualASpent < 0) actualASpent = 0;
 
-                    // หากผู้ใช้เคยกรอกตัวเลขไว้ และค่านั้นตรงกับยอดจริงในระบบ ให้เคลียร์ค่า override เพื่อแสดงเป็นตัวเลขจางตามระบบ
-                    if (projActExp[aName] !== undefined && projActExp[aName] !== null) {
-                        if (Math.abs(Number(projActExp[aName]) - actualASpent) < 0.001) {
-                            delete projActExp[aName];
-                            if (actExpStore[yKey] && actExpStore[yKey][name]) {
-                                delete actExpStore[yKey][name][aName];
-                                saveActionPlanActivityExpenses(actExpStore);
-                            }
-                        }
-                    }
-
-                    let hasCustom = (projActExp[aName] !== undefined && projActExp[aName] !== null && Math.abs(Number(projActExp[aName]) - actualASpent) >= 0.01);
+                    let hasCustom = (projActExp[aName] !== undefined && projActExp[aName] !== null && String(projActExp[aName]).trim() !== '');
                     let currentASpent = hasCustom ? Number(projActExp[aName]) : actualASpent;
                     projSpent += currentASpent;
 
                     let aRemain = (aBudget > 0) ? (aBudget - currentASpent) : 0;
 
                     let inputStyle = hasCustom
-                        ? 'color: #dc3545; font-weight: bold; background-color: #fff;'
-                        : 'color: #6c757d; font-weight: 500; opacity: 0.65; background-color: #f8f9fa;';
+                        ? 'color: #dc3545; font-weight: bold; background-color: #fff; opacity: 1;'
+                        : 'color: #495057; font-weight: 500; opacity: 0.9; background-color: #f8f9fa;';
 
                     let isLocked = isActionPlanExpenseLocked();
                     let lockAttrs = isLocked ? 'disabled readonly' : '';
                     let currentInputStyle = isLocked
-                        ? 'background-color: #e9ecef; cursor: not-allowed; opacity: 0.65;'
+                        ? (hasCustom
+                            ? 'color: #dc3545; font-weight: bold; background-color: #e9ecef; cursor: not-allowed; opacity: 1;'
+                            : 'color: #495057; font-weight: 600; background-color: #e9ecef; cursor: not-allowed; opacity: 0.9;')
                         : inputStyle;
                     let inputTitle = isLocked
                         ? 'ขณะนี้รายจ่ายถูกล็อคอยู่ กดปุ่ม "ปลดล็อค" ด้านบนตารางเพื่อแก้ไข'
@@ -14688,7 +14897,9 @@ function updateSoundUI() {
                     let placeholderText = (actualASpent > 0) ? (Math.round(actualASpent * 100) % 100 !== 0 ? actualASpent.toFixed(2) : actualASpent.toString()) : '0';
 
                     // แถวกิจกรรม: ช่องจำนวนเงินตัด ฿ ออก, ไม่ชิดเกินไป (pe-3)
-                    actRowsHtml += `<tr class="bg-white ap-activity-row" data-pname="${name}" data-aname="${aName}" data-budget="${aBudget}" data-actual-spent="${actualASpent}">
+                    const safeAttrName = String(name).replace(/"/g, '&quot;');
+                    const safeAttrAName = String(aName).replace(/"/g, '&quot;');
+                    actRowsHtml += `<tr class="bg-white ap-activity-row" data-pname="${safeAttrName}" data-aname="${safeAttrAName}" data-budget="${aBudget}" data-actual-spent="${actualASpent}">
                         <td></td>
                         <td class="ps-3 py-1">
                             <div class="d-flex align-items-start" style="font-size: 0.8rem;">
